@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Donate Food — Rescue Plate</title>
+  <meta
+    name="description"
+    content="Share extra Indian meals, bakery food, fruits, safe animal food, or kitchen scraps for biogas on Rescue Plate."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+
+<body>
+  <a class="skip-to-content" href="#mainContent">Skip to main content</a>
+
+  <!-- RESPONSIVE SITE HEADER & NAVIGATION -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-shell">
+      <a class="brand-link" href="index.html" aria-label="Rescue Plate Home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-link__text">
+          <span class="brand-link__name">Rescue Plate</span>
+          <span class="brand-link__tagline">Turning surplus food into timely meals</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="navPanel"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-panel" id="navPanel" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="about.html">About Us</a></li>
+          <li><a class="nav-link" href="how-it-works.html">How It Works</a></li>
+          <li><a class="nav-link" href="available-food.html">Available Food</a></li>
+          <li data-role-nav="donor"><a class="nav-link is-active" href="donate.html" aria-current="page">Donate Food</a></li>
+          <li><a class="nav-link" href="animal-shelters.html">Animal Shelters</a></li>
+          <li><a class="nav-link" href="contact.html">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-actions" id="navAuthActions">
+          <a class="btn btn-outline btn-sm" href="login.html">Login</a>
+          <a class="btn btn-primary btn-sm" href="signup.html">Sign Up</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent">
+
+    <section class="page-banner">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Donate Food</span>
+        </nav>
+        <h1>Donate Extra Food</h1>
+        <p>Post fresh meals, bakery items, safe animal food, or kitchen scraps for biogas.</p>
+      </div>
+    </section>
+
+    <section class="section section--paper">
+      <div class="container">
+        <div class="role-notice" id="donateRoleNotice" role="alert" hidden></div>
+      </div>
+      <div class="container split-layout">
+
+        <!-- DONATION FORM -->
+        <div class="form-card" id="donateFormCard">
+          <h2>Food Details</h2>
+
+          <form id="donateForm" novalidate>
+            <div class="form-grid">
+
+              <div class="form-field form-field--full">
+                <label class="form-label" for="donateFoodName">Name of Food or Item *</label>
+                <input
+                  class="form-input"
+                  id="donateFoodName"
+                  name="food_name"
+                  type="text"
+                  placeholder="e.g., Idli &amp; Sambar, Chapati &amp; Dal, Dry Dog Food"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="donateCategory">Who Is This Food For? *</label>
+                <select class="form-select" id="donateCategory" name="food_category" required>
+                  <option value="">Choose one...</option>
+                  <option value="human">Food for People</option>
+                  <option value="dog">Food for Dogs</option>
+                  <option value="cat">Food for Cats</option>
+                  <option value="other_animal">Food for Cows &amp; Goats</option>
+                  <option value="biogas">Kitchen Scraps for Biogas</option>
+                </select>
+                <span class="form-help">Keep people, animal, and biogas food separate.</span>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="donateQuantity">Amount (in kg) *</label>
+                <input
+                  class="form-input"
+                  id="donateQuantity"
+                  name="quantity"
+                  type="number"
+                  min="0.5"
+                  step="0.5"
+                  placeholder="e.g., 15"
+                  required
+                />
+                <span class="form-help">Rough weight in kg.</span>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="donatePrepTime">When Was It Cooked / Packed? *</label>
+                <input
+                  class="form-input"
+                  id="donatePrepTime"
+                  name="preparation_time"
+                  type="datetime-local"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="donateExpiryTime">Good to Eat / Use Until *</label>
+                <input
+                  class="form-input"
+                  id="donateExpiryTime"
+                  name="expiry_time"
+                  type="datetime-local"
+                  required
+                />
+              </div>
+
+              <div class="form-field form-field--full">
+                <label class="form-label" for="donateLocation">Pickup Address *</label>
+                <input
+                  class="form-input"
+                  id="donateLocation"
+                  name="pickup_location"
+                  type="text"
+                  placeholder="e.g., Annapurna Kitchen, 12th Main Road, Indiranagar, Bengaluru"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="donateLatitude">Latitude (Optional)</label>
+                <input
+                  class="form-input"
+                  id="donateLatitude"
+                  name="latitude"
+                  type="number"
+                  step="any"
+                  placeholder="e.g., 12.9716"
+                />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="donateLongitude">Longitude (Optional)</label>
+                <input
+                  class="form-input"
+                  id="donateLongitude"
+                  name="longitude"
+                  type="number"
+                  step="any"
+                  placeholder="e.g., 77.5946"
+                />
+              </div>
+
+              <div class="form-field form-field--full">
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                  <button class="btn btn-outline btn-sm" id="useCurrentLocationBtn" type="button">
+                    Use My Current Location
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="useSavedOrgLocationBtn" type="button">
+                    Use Saved Group Location
+                  </button>
+                  <span class="form-help" id="donateLocationHint">Adding coordinates helps nearby groups find your food.</span>
+                </div>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label class="form-label" for="donateNotes">Extra Notes &amp; Pickup Timing</label>
+                <textarea
+                  class="form-textarea"
+                  id="donateNotes"
+                  name="description"
+                  placeholder="Write if the food is veg or non-veg, packed in boxes, and what time someone can come pick it up."
+                ></textarea>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label class="form-label" for="donatePhoto">Add a Photo of the Food (Optional)</label>
+                <div class="upload-preview-box">
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                    <input
+                      id="donatePhoto"
+                      name="image"
+                      type="file"
+                      accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                    />
+                    <button class="btn btn-outline btn-sm" id="uploadPhotoBtn" type="button" hidden>
+                      Upload Photo Now
+                    </button>
+                    <button class="btn btn-outline btn-sm" id="clearPhotoBtn" type="button" hidden>
+                      Remove Photo
+                    </button>
+                  </div>
+                  <span class="form-help">
+                    PNG, JPG, JPEG, or WEBP (max 5 MB). Uploaded to <code>/uploads/</code>; the
+                    database does not save photo links permanently across devices.
+                  </span>
+                  <div class="form-status" id="uploadPhotoStatus" role="status" aria-live="polite" hidden></div>
+                  <div id="donatePhotoPreview" hidden>
+                    <img id="donatePhotoPreviewImg" alt="Preview of your chosen food photo" />
+                    <span class="form-help" id="donatePhotoServerNote" style="display: block; margin-top: 8px;"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label class="checkbox-row">
+                  <input id="donateSafetyCheck" type="checkbox" required />
+                  <span>
+                    I confirm this food is clean, fresh, not spoiled, and placed in the right group
+                    (for people, a specific animal, or biogas).
+                  </span>
+                </label>
+              </div>
+
+            </div>
+
+            <div class="form-status" id="donateFormStatus" role="status" aria-live="polite" hidden></div>
+
+            <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px;">
+              <button class="btn btn-primary" id="donateSubmitBtn" type="submit">Post Food Donation</button>
+              <button class="btn btn-outline" id="donateResetBtn" type="reset">Clear Form</button>
+            </div>
+          </form>
+
+          <!-- DISPLAY NEWLY POSTED DONATION + SERVER UPLOADED PHOTO -->
+          <div id="postedDonationResult" style="margin-top: 24px;" hidden>
+            <div class="food-card" style="max-width: 460px;">
+              <div class="food-card__media" id="postedDonationImageWrap" hidden>
+                <img id="postedDonationImage" alt="Uploaded donation photograph" />
+                <span class="badge badge--green food-card__badge">Uploaded Photo</span>
+              </div>
+              <div class="food-card__body">
+                <span class="badge badge--green" id="postedDonationCategory"></span>
+                <h3 class="food-card__title" id="postedDonationTitle"></h3>
+                <div class="food-card__meta" id="postedDonationMeta"></div>
+                <div class="food-card__footer">
+                  <span class="badge badge--green" id="postedDonationStatus"></span>
+                  <a class="btn btn-outline btn-sm" href="available-food.html">View Food Page</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIDEBAR GUIDELINES -->
+        <aside class="info-stack" aria-label="Food safety rules">
+          <div class="info-box">
+            <h3>Safety Checklist</h3>
+            <ul>
+              <li>Pack hot meals in clean covered containers.</li>
+              <li>Never share stale or expired food.</li>
+              <li>Do not give spicy food, onions, or garlic to pets.</li>
+              <li>Send non-edible peels only to Biogas.</li>
+            </ul>
+            <div style="margin-top: 14px;">
+              <a class="btn btn-outline btn-sm" href="animal-shelters.html">Animal Shelter Guide</a>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <span class="brand-mark" aria-hidden="true">✳</span>
+            <span>Rescue Plate</span>
+          </div>
+          <p class="footer-desc">
+            Turning surplus food into timely meals. A college project that helps kitchens share
+            extra food with NGOs, charities, and animal shelters.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Pages</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="available-food.html">Available Food</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">More</h3>
+          <ul class="footer-links">
+            <li><a href="donate.html">Donate Food</a></li>
+            <li><a href="animal-shelters.html">Animal Shelters</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Rescue Plate (College Project).</span>
+        <span>Built with Flask, SQLite, HTML, CSS &amp; JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="phase-toast" id="phaseToast" role="status" aria-live="polite" hidden>
+    <span id="phaseToastMessage"></span>
+    <button class="phase-toast__close" id="phaseToastClose" type="button" aria-label="Dismiss notice">✕</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

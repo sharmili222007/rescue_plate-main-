@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Available Food — Rescue Plate</title>
+  <meta
+    name="description"
+    content="Look at extra Indian food and animal shelter food available to share on Rescue Plate."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+
+<body>
+  <a class="skip-to-content" href="#mainContent">Skip to main content</a>
+
+  <!-- RESPONSIVE SITE HEADER & NAVIGATION -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-shell">
+      <a class="brand-link" href="index.html" aria-label="Rescue Plate Home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-link__text">
+          <span class="brand-link__name">Rescue Plate</span>
+          <span class="brand-link__tagline">Turning surplus food into timely meals</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="navPanel"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-panel" id="navPanel" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="about.html">About Us</a></li>
+          <li><a class="nav-link" href="how-it-works.html">How It Works</a></li>
+          <li><a class="nav-link is-active" href="available-food.html" aria-current="page">Available Food</a></li>
+          <li data-role-nav="donor"><a class="nav-link" href="donate.html">Donate Food</a></li>
+          <li><a class="nav-link" href="animal-shelters.html">Animal Shelters</a></li>
+          <li><a class="nav-link" href="contact.html">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-actions" id="navAuthActions">
+          <a class="btn btn-outline btn-sm" href="login.html">Login</a>
+          <a class="btn btn-primary btn-sm" href="signup.html">Sign Up</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent">
+
+    <section class="page-banner">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Available Food</span>
+        </nav>
+        <h1>Available Food</h1>
+        <p>Find real extra food near you or browse sample categories below.</p>
+      </div>
+    </section>
+
+    <!-- LIVE BACKEND DONATIONS & NEARBY MAP -->
+    <section class="section" id="liveDonationsSection">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 20px;">
+          <h2 class="section-title" id="liveDonationsHeading">Live Food Donations</h2>
+          <p class="section-subtitle" id="liveDonationsSubheading" style="margin-top: 4px;"></p>
+        </div>
+
+        <div class="role-notice" id="liveFoodLoginPrompt" hidden>
+          <strong>Please log in to view and request real food donations.</strong>
+          <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px;">
+            <a class="btn btn-primary btn-sm" href="login.html?next=available-food.html">Login</a>
+            <a class="btn btn-outline btn-sm" href="signup.html">Sign Up</a>
+          </div>
+        </div>
+
+        <div id="liveFoodWorkspace" hidden>
+          <div class="filter-bar" role="search" aria-label="Search live food donations">
+            <div class="form-field">
+              <label class="form-label" for="liveFoodSearchInput">Search Live Food or Area</label>
+              <input
+                class="form-input"
+                id="liveFoodSearchInput"
+                type="search"
+                placeholder="e.g., Rice, Idli, Kibble, Pune..."
+              />
+            </div>
+
+            <div class="form-field" id="liveFoodCategoryWrap">
+              <label class="form-label" for="liveFoodCategoryFilter">Choose Food Group</label>
+              <select class="form-select" id="liveFoodCategoryFilter">
+                <option value="all">All Groups</option>
+                <option value="human">Food for People</option>
+                <option value="dog">Food for Dogs</option>
+                <option value="cat">Food for Cats</option>
+                <option value="other_animal">Food for Cows &amp; Goats</option>
+                <option value="biogas">Kitchen Scraps for Biogas</option>
+              </select>
+            </div>
+
+            <button class="btn btn-outline btn-sm" id="refreshLiveFoodBtn" type="button">
+              Refresh Live Food
+            </button>
+          </div>
+
+          <div class="form-status" id="liveFoodStatus" role="status" hidden></div>
+
+          <div class="food-grid" id="liveFoodGrid"></div>
+
+          <div class="empty-state" id="liveFoodEmpty" hidden>
+            <h3>No live donations match right now</h3>
+            <p>Check back soon or try another food group.</p>
+          </div>
+
+          <!-- NEARBY SEARCH & MAP -->
+          <div class="dash-panel" style="margin-top: 28px;">
+            <div class="dash-panel__head">
+              <h2>Nearby Food &amp; Map</h2>
+              <button class="btn btn-outline btn-sm" id="nearbyUseMyLocationBtn" type="button">
+                Use My Location
+              </button>
+            </div>
+
+            <form id="nearbySearchForm" class="form-grid" style="margin-top: 0; margin-bottom: 16px;" novalidate>
+              <div class="form-field">
+                <label class="form-label" for="nearbyLat">Latitude *</label>
+                <input class="form-input" id="nearbyLat" type="number" step="any" placeholder="e.g., 12.9716" required />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="nearbyLng">Longitude *</label>
+                <input class="form-input" id="nearbyLng" type="number" step="any" placeholder="e.g., 77.5946" required />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="nearbyRadius">Search Distance (km)</label>
+                <input class="form-input" id="nearbyRadius" type="number" min="1" max="100" value="10" required />
+              </div>
+              <div class="form-field" style="justify-content: flex-end;">
+                <button class="btn btn-primary btn-sm" id="nearbySearchBtn" type="submit">Search Nearby Food</button>
+              </div>
+            </form>
+
+            <div class="form-status" id="nearbyStatus" role="status" hidden></div>
+            <div id="nearbyResultsList" style="display: grid; gap: 10px; margin-bottom: 18px;"></div>
+
+            <div class="map-container" id="availableFoodMap" aria-label="Map of nearby donations and partner locations"></div>
+            <p class="form-help" id="availableFoodMapNote" style="margin-top: 8px;"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPEN ORGANISATION FOOD NEEDS (PUBLIC ENDPOINT GET /api/requirements) -->
+    <section class="section section--tinted" id="publicRequirementsSection">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 20px;">
+          <h2 class="section-title">Open Food Needs</h2>
+        </div>
+        <div id="publicRequirementsGrid" class="overview-grid">
+          <p class="form-help">Loading open food needs...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--paper">
+      <div class="container">
+
+        <div class="sample-disclaimer" role="status">
+          <span><strong>Sample Examples Only:</strong> Separate from real donations above.</span>
+          <span class="badge badge--sample">Sample Data</span>
+        </div>
+
+        <!-- SEARCH & FILTER BAR (FRONTEND SAMPLE FILTER) -->
+        <div class="filter-bar" role="search" aria-label="Filter sample food listings">
+          <div class="form-field">
+            <label class="form-label" for="foodSearchInput">Search Food or Place</label>
+            <input
+              class="form-input"
+              id="foodSearchInput"
+              type="search"
+              placeholder="e.g., Idli, Chapati, Bakery, Bengaluru..."
+            />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="foodCategoryFilter">Choose Food Group</label>
+            <select class="form-select" id="foodCategoryFilter">
+              <option value="all">All Groups</option>
+              <option value="human">Food for People</option>
+              <option value="cat">Food for Cats</option>
+              <option value="biogas">Waste for Biogas</option>
+            </select>
+          </div>
+
+          <button class="btn btn-outline btn-sm" id="foodResetFilter" type="button">
+            Clear Search
+          </button>
+        </div>
+
+        <div class="food-grid" id="sampleFoodGrid">
+          <article class="food-card js-sample-food-card" data-category="human">
+            <div class="food-card__media">
+              <img
+                src="assets/images/indian-breakfast.jpg"
+                alt="Sample photo of fresh idlis, crispy dosa, vada, and sambar"
+                loading="lazy"
+              />
+              <span class="badge badge--sample food-card__badge">Sample Card</span>
+            </div>
+            <div class="food-card__body">
+              <span class="badge badge--green">Food for People</span>
+              <h2 class="food-card__title">South Indian Breakfast (Idli, Dosa &amp; Sambar)</h2>
+              <div class="food-card__meta">
+                <span><strong>Amount:</strong> 18 kg</span>
+                <span><strong>Place:</strong> Indiranagar, Bengaluru</span>
+              </div>
+              <div class="food-card__footer">
+                <span class="badge badge--sample">Sample</span>
+                <button
+                  class="btn btn-outline btn-sm"
+                  type="button"
+                  data-requires-auth="true"
+                  data-auth-next="available-food.html"
+                  data-recipient-only="true"
+                  data-logged-in-notice="This is a sample example card. Scroll up to view and request real food donations."
+                >
+                  See Details
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="food-card js-sample-food-card" data-category="human">
+            <div class="food-card__media">
+              <img
+                src="assets/images/indian-thali-curry.jpg"
+                alt="Sample photo of chapati rotis, yellow dal, rice, and vegetable curry"
+                loading="lazy"
+              />
+              <span class="badge badge--sample food-card__badge">Sample Card</span>
+            </div>
+            <div class="food-card__body">
+              <span class="badge badge--green">Food for People</span>
+              <h2 class="food-card__title">Chapati, Dal, Jeera Rice &amp; Veg Curry</h2>
+              <div class="food-card__meta">
+                <span><strong>Amount:</strong> 25 kg</span>
+                <span><strong>Place:</strong> Dadar West, Mumbai</span>
+              </div>
+              <div class="food-card__footer">
+                <span class="badge badge--sample">Sample</span>
+                <button
+                  class="btn btn-outline btn-sm"
+                  type="button"
+                  data-requires-auth="true"
+                  data-auth-next="available-food.html"
+                  data-recipient-only="true"
+                  data-logged-in-notice="This is a sample example card. Scroll up to view and request real food donations."
+                >
+                  See Details
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="food-card js-sample-food-card" data-category="human">
+            <div class="food-card__media">
+              <img
+                src="assets/images/indian-bakery-snacks.jpg"
+                alt="Sample photo of fresh pav buns, bread slices, biscuits, and samosas"
+                loading="lazy"
+              />
+              <span class="badge badge--sample food-card__badge">Sample Card</span>
+            </div>
+            <div class="food-card__body">
+              <span class="badge badge--green">Food for People</span>
+              <h2 class="food-card__title">Fresh Bakery Pav, Bread &amp; Samosas</h2>
+              <div class="food-card__meta">
+                <span><strong>Amount:</strong> 12 kg</span>
+                <span><strong>Place:</strong> Kothrud, Pune</span>
+              </div>
+              <div class="food-card__footer">
+                <span class="badge badge--sample">Sample</span>
+                <button
+                  class="btn btn-outline btn-sm"
+                  type="button"
+                  data-requires-auth="true"
+                  data-auth-next="available-food.html"
+                  data-recipient-only="true"
+                  data-logged-in-notice="This is a sample example card. Scroll up to view and request real food donations."
+                >
+                  See Details
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="food-card js-sample-food-card" data-category="human">
+            <div class="food-card__media">
+              <img
+                src="assets/images/hero-indian-meals.jpg"
+                alt="Sample photo of extra rice, dal, chapatis, and curry from an event"
+                loading="lazy"
+              />
+              <span class="badge badge--sample food-card__badge">Sample Card</span>
+            </div>
+            <div class="food-card__body">
+              <span class="badge badge--green">Food for People</span>
+              <h2 class="food-card__title">Extra Party Meals: Rice, Dal &amp; Curry</h2>
+              <div class="food-card__meta">
+                <span><strong>Amount:</strong> 40 kg</span>
+                <span><strong>Place:</strong> Jubilee Hills, Hyderabad</span>
+              </div>
+              <div class="food-card__footer">
+                <span class="badge badge--sample">Sample</span>
+                <button
+                  class="btn btn-outline btn-sm"
+                  type="button"
+                  data-requires-auth="true"
+                  data-auth-next="available-food.html"
+                  data-recipient-only="true"
+                  data-logged-in-notice="This is a sample example card. Scroll up to view and request real food donations."
+                >
+                  See Details
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="food-card js-sample-food-card" data-category="cat">
+            <div class="food-card__media">
+              <img
+                src="assets/images/shelter-cat-food.jpg"
+                alt="Sample photo of dry cat food and sealed cat food packets with cats at a shelter"
+                loading="lazy"
+              />
+              <span class="badge badge--sample food-card__badge">Sample Card</span>
+            </div>
+            <div class="food-card__body">
+              <span class="badge badge--accent">Food for Cats</span>
+              <h2 class="food-card__title">Sealed Dry Cat Food &amp; Cat Food Pouches</h2>
+              <div class="food-card__meta">
+                <span><strong>Amount:</strong> 8 kg</span>
+                <span><strong>Place:</strong> Adyar, Chennai</span>
+              </div>
+              <div class="food-card__footer">
+                <span class="badge badge--sample">Sample</span>
+                <button
+                  class="btn btn-outline btn-sm"
+                  type="button"
+                  data-requires-auth="true"
+                  data-auth-next="available-food.html"
+                  data-recipient-only="true"
+                  data-logged-in-notice="This is a sample example card. Scroll up to view and request real food donations."
+                >
+                  See Details
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="food-card js-sample-food-card" data-category="biogas">
+            <div class="food-card__media">
+              <img
+                src="assets/images/biogas-organic.jpg"
+                alt="Sample photo of sorted vegetable peels in green bins for a biogas plant"
+                loading="lazy"
+              />
+              <span class="badge badge--sample food-card__badge">Sample Card</span>
+            </div>
+            <div class="food-card__body">
+              <span class="badge badge--green">Waste for Biogas</span>
+              <h2 class="food-card__title">Vegetable Peels &amp; Kitchen Scraps</h2>
+              <div class="food-card__meta">
+                <span><strong>Amount:</strong> 30 kg</span>
+                <span><strong>Place:</strong> Mylapore, Chennai</span>
+              </div>
+              <div class="food-card__footer">
+                <span class="badge badge--sample">Sample</span>
+                <button
+                  class="btn btn-outline btn-sm"
+                  type="button"
+                  data-requires-auth="true"
+                  data-auth-next="available-food.html"
+                  data-recipient-only="true"
+                  data-logged-in-notice="This is a sample example card. Scroll up to view and request real food donations."
+                >
+                  See Details
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="empty-state" id="sampleFoodEmpty" hidden>
+          <h3>No sample food cards match your search</h3>
+          <p>Try typing a different word or click "Clear Search".</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <span class="brand-mark" aria-hidden="true">✳</span>
+            <span>Rescue Plate</span>
+          </div>
+          <p class="footer-desc">
+            Turning surplus food into timely meals. A college project that helps kitchens share
+            extra food with NGOs, charities, and animal shelters.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Pages</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="available-food.html">Available Food</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">More</h3>
+          <ul class="footer-links">
+            <li><a href="donate.html">Donate Food</a></li>
+            <li><a href="animal-shelters.html">Animal Shelters</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Rescue Plate (College Project). Sample food cards are examples only.</span>
+        <span>Built with Flask, SQLite, HTML, CSS &amp; JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DONATION DETAILS MODAL -->
+  <div class="modal-backdrop" id="foodDetailsModal" role="dialog" aria-modal="true" aria-labelledby="foodDetailsTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-card__head">
+        <h3 id="foodDetailsTitle">Food Donation Details</h3>
+        <button class="modal-close" type="button" data-close-modal="foodDetailsModal" aria-label="Close dialog">✕</button>
+      </div>
+      <div id="foodDetailsBody" style="display: grid; gap: 10px;"></div>
+    </div>
+  </div>
+
+  <!-- REQUEST FOOD MODAL -->
+  <div class="modal-backdrop" id="requestFoodModal" role="dialog" aria-modal="true" aria-labelledby="requestFoodTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-card__head">
+        <h3 id="requestFoodTitle">Ask for This Food</h3>
+        <button class="modal-close" type="button" data-close-modal="requestFoodModal" aria-label="Close dialog">✕</button>
+      </div>
+      <form id="requestFoodForm" novalidate>
+        <input id="requestDonationId" type="hidden" />
+        <p class="form-help" id="requestFoodSummary" style="margin: 0 0 12px;"></p>
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-field">
+            <label class="form-label" for="requestQuantity">How Much Do You Need (kg)? *</label>
+            <input class="form-input" id="requestQuantity" type="number" min="0.5" step="0.5" required />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="requestMessage">Pickup Note for Donor</label>
+            <textarea class="form-textarea" id="requestMessage" placeholder="Tell them your pickup time or shelter details."></textarea>
+          </div>
+        </div>
+        <div class="form-status" id="requestFoodStatus" role="status" hidden></div>
+        <div style="margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end;">
+          <button class="btn btn-outline btn-sm" type="button" data-close-modal="requestFoodModal">Cancel</button>
+          <button class="btn btn-primary btn-sm" id="submitRequestFoodBtn" type="submit">Send Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="phase-toast" id="phaseToast" role="status" aria-live="polite" hidden>
+    <span id="phaseToastMessage"></span>
+    <button class="phase-toast__close" id="phaseToastClose" type="button" aria-label="Dismiss notice">✕</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Animal Shelters — Rescue Plate</title>
+  <meta
+    name="description"
+    content="Simple food safety rules and separate food groups for dog shelters, cat shelters, cows and goats, and biogas plants."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+
+<body>
+  <a class="skip-to-content" href="#mainContent">Skip to main content</a>
+
+  <!-- RESPONSIVE SITE HEADER & NAVIGATION -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-shell">
+      <a class="brand-link" href="index.html" aria-label="Rescue Plate Home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-link__text">
+          <span class="brand-link__name">Rescue Plate</span>
+          <span class="brand-link__tagline">Turning surplus food into timely meals</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="navPanel"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-panel" id="navPanel" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="about.html">About Us</a></li>
+          <li><a class="nav-link" href="how-it-works.html">How It Works</a></li>
+          <li><a class="nav-link" href="available-food.html">Available Food</a></li>
+          <li data-role-nav="donor"><a class="nav-link" href="donate.html">Donate Food</a></li>
+          <li><a class="nav-link is-active" href="animal-shelters.html" aria-current="page">Animal Shelters</a></li>
+          <li><a class="nav-link" href="contact.html">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-actions" id="navAuthActions">
+          <a class="btn btn-outline btn-sm" href="login.html">Login</a>
+          <a class="btn btn-primary btn-sm" href="signup.html">Sign Up</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent">
+
+    <section class="page-banner">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Animal Shelters</span>
+        </nav>
+        <span class="eyebrow">Safe Animal Care</span>
+        <h1>Animal Shelters &amp; Biogas Plants</h1>
+        <p>Food for people, dogs, cats, cows/goats, and biogas are always kept separate.</p>
+      </div>
+    </section>
+
+    <!-- HUMAN VS ANIMAL VS BIOGAS DISTINCTION -->
+    <section class="section">
+      <div class="container">
+        <div class="comparison-grid">
+          <article class="comparison-card">
+            <span class="badge badge--green">For People</span>
+            <h3>Fresh Meals &amp; Groceries</h3>
+            <ul>
+              <li>Indian meals, bread, fruits, and vegetables</li>
+              <li>Checked for freshness before sharing</li>
+            </ul>
+          </article>
+
+          <article class="comparison-card">
+            <span class="badge badge--accent">For Animals</span>
+            <h3>Separate Animal Food</h3>
+            <ul>
+              <li>Separate groups for dogs, cats, and cows/goats</li>
+              <li>Never spicy curries, onions, garlic, or chocolate</li>
+            </ul>
+          </article>
+
+          <article class="comparison-card">
+            <span class="badge badge--green">For Biogas Plants</span>
+            <h3>Non-Edible Kitchen Scraps</h3>
+            <ul>
+              <li>Vegetable peels and food past eating time</li>
+              <li>Used to make clean cooking gas</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="safety-banner" role="note" aria-label="Important Food Safety Rule">
+          <span class="brand-mark" aria-hidden="true">⚠</span>
+          <div>
+            <strong>Food Safety Rule</strong>
+            <p>
+              Leftover human food is not automatically safe for animals, and spoiled or expired food
+              must never be shared with people or animals.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEDICATED SHELTER & BIOGAS SECTIONS -->
+    <section class="section section--paper">
+      <div class="container shelter-sections">
+
+        <!-- 1. DOG SHELTERS -->
+        <article class="shelter-feature" id="dog-shelters">
+          <div class="shelter-feature__media" style="flex-direction: column; padding: 24px; text-align: center;">
+            <svg width="84" height="84" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="30" fill="#dce8dc" />
+              <path d="M16 40c0-5 7-9 16-9s16 4 16 9l2 10H14l2-10z" fill="#1f4b37"/>
+              <circle cx="24" cy="27" r="3.2" fill="#e87d4a"/>
+              <circle cx="32" cy="23.5" r="3.2" fill="#e87d4a"/>
+              <circle cx="40" cy="27" r="3.2" fill="#e87d4a"/>
+            </svg>
+            <span style="margin-top: 10px; font-size: 0.85rem; font-weight: 600; color: var(--green-dark);">
+              Dog Shelter Food Group
+            </span>
+          </div>
+          <div class="shelter-feature__content">
+            <span class="badge badge--accent">Dog Shelters</span>
+            <h2>Food for Dogs</h2>
+            <p>Dry dog kibble, sealed wet dog food, feeding bowls, and storage bags.</p>
+            <div class="tag-list">
+              <span class="tag-pill">Dry Dog Kibble</span>
+              <span class="tag-pill">Sealed Wet Dog Food</span>
+              <span class="tag-pill">Dog Feeding Bowls</span>
+              <span class="tag-pill">Dog Food Storage Bags</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. CAT SHELTERS -->
+        <article class="shelter-feature" id="cat-shelters">
+          <div class="shelter-feature__media">
+            <img
+              src="assets/images/shelter-cat-food.jpg"
+              alt="Healthy cats eating from clean separate bowls with dry cat food and wet cat food at a shelter"
+              loading="lazy"
+            />
+          </div>
+          <div class="shelter-feature__content">
+            <span class="badge badge--accent">Cat Shelters</span>
+            <h2>Food for Cats</h2>
+            <p>Dry cat food, sealed wet cat food packets, and clean cat feeding bowls.</p>
+            <div class="tag-list">
+              <span class="tag-pill">Dry Cat Food</span>
+              <span class="tag-pill">Wet Cat Food Packets</span>
+              <span class="tag-pill">Cat Feeding Bowls</span>
+              <span class="tag-pill">Clean Cat Supplies</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. COWS, GOATS & OTHER ANIMAL SHELTERS -->
+        <article class="shelter-feature" id="other-animal-shelters">
+          <div class="shelter-feature__media" style="flex-direction: column; padding: 24px; text-align: center; background: #fdf4e1;">
+            <svg width="84" height="84" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="30" fill="#f7e4ba" />
+              <path d="M14 45c5-11 13-18 18-18s13 7 18 18H14z" fill="#2f8f5b"/>
+              <path d="M23 21c3 4.5 6 9 9 16.5M41 21c-3 4.5-6 9-9 16.5" stroke="#1f4b37" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span style="margin-top: 10px; font-size: 0.85rem; font-weight: 600; color: var(--green-dark);">
+              Cows &amp; Goats Food Group
+            </span>
+          </div>
+          <div class="shelter-feature__content">
+            <span class="badge badge--accent">Other Animal Shelters</span>
+            <h2>Food for Cows &amp; Goats</h2>
+            <p>Clean green grass, dry hay, and approved cattle or goat feed without plastics.</p>
+            <div class="tag-list">
+              <span class="tag-pill">Fresh Green Grass</span>
+              <span class="tag-pill">Dry Hay &amp; Straw</span>
+              <span class="tag-pill">Cow &amp; Goat Feed</span>
+              <span class="tag-pill">Clean Vegetable Leaves (Approved)</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. BIOGAS FACILITIES -->
+        <article class="shelter-feature" id="biogas-facilities">
+          <div class="shelter-feature__media">
+            <img
+              src="assets/images/biogas-organic.jpg"
+              alt="Clean green bins filled with vegetable peels next to a small biogas plant"
+              loading="lazy"
+            />
+          </div>
+          <div class="shelter-feature__content">
+            <span class="badge badge--green">Biogas Plants</span>
+            <h2>Kitchen Scraps for Biogas Plants</h2>
+            <p>Non-edible vegetable peels and kitchen scraps turned into clean cooking gas.</p>
+            <div class="tag-list">
+              <span class="tag-pill">Vegetable &amp; Fruit Peels</span>
+              <span class="tag-pill">Non-Edible Kitchen Scraps</span>
+              <span class="tag-pill">Local Biogas Plants</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <span class="brand-mark" aria-hidden="true">✳</span>
+            <span>Rescue Plate</span>
+          </div>
+          <p class="footer-desc">
+            Turning surplus food into timely meals. A college project that helps kitchens share
+            extra food with NGOs, charities, and animal shelters.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Pages</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="available-food.html">Available Food</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">More</h3>
+          <ul class="footer-links">
+            <li><a href="donate.html">Donate Food</a></li>
+            <li><a href="animal-shelters.html">Animal Shelters</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Rescue Plate (College Project).</span>
+        <span>Built with Flask, SQLite, HTML, CSS &amp; JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="phase-toast" id="phaseToast" role="status" aria-live="polite" hidden>
+    <span id="phaseToastMessage"></span>
+    <button class="phase-toast__close" id="phaseToastClose" type="button" aria-label="Dismiss notice">✕</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

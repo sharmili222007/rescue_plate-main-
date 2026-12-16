@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Rescue Plate — Turning Surplus Food Into Timely Meals</title>
+  <meta
+    name="description"
+    content="Rescue Plate connects restaurants, hotels, bakeries, supermarkets, and home donors with NGOs, charities, and animal shelters."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+
+<body>
+  <a class="skip-to-content" href="#mainContent">Skip to main content</a>
+
+  <!-- ORIGINAL RESCUE PLATE INTRO ANIMATION -->
+
+  <div class="intro" id="intro" aria-label="Rescue Plate introduction animation">
+
+    <div class="intro-glow"></div>
+
+    <div class="intro-scene">
+
+      <div class="intro-label">
+        A little change can feed a community
+      </div>
+
+      <div class="food-orbit orbit-one">🍎</div>
+      <div class="food-orbit orbit-two">🥖</div>
+      <div class="food-orbit orbit-three">🥕</div>
+      <div class="food-orbit orbit-four">🥬</div>
+
+      <div class="plate">
+        <span class="plate-food">🥗</span>
+      </div>
+
+      <div class="transform-line"></div>
+
+      <p class="intro-caption">
+        From surplus to someone’s next meal.
+      </p>
+
+    </div>
+
+    <div class="intro-brand">
+      <span class="brand-mark">✳</span> RESCUE PLATE
+    </div>
+
+    <button class="skip-intro" id="skipIntro" type="button">
+      Skip intro ↗
+    </button>
+
+  </div>
+
+  <!-- RESPONSIVE SITE HEADER & NAVIGATION -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-shell">
+      <a class="brand-link" href="index.html" aria-label="Rescue Plate Home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-link__text">
+          <span class="brand-link__name">Rescue Plate</span>
+          <span class="brand-link__tagline">Turning surplus food into timely meals</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="navPanel"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-panel" id="navPanel" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link is-active" href="index.html" aria-current="page">Home</a></li>
+          <li><a class="nav-link" href="about.html">About Us</a></li>
+          <li><a class="nav-link" href="how-it-works.html">How It Works</a></li>
+          <li><a class="nav-link" href="available-food.html">Available Food</a></li>
+          <li data-role-nav="donor"><a class="nav-link" href="donate.html">Donate Food</a></li>
+          <li><a class="nav-link" href="animal-shelters.html">Animal Shelters</a></li>
+          <li><a class="nav-link" href="contact.html">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-actions" id="navAuthActions">
+          <a class="btn btn-outline btn-sm" href="login.html">Login</a>
+          <a class="btn btn-primary btn-sm" href="signup.html">Sign Up</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent">
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="eyebrow">Food Sharing Platform</span>
+          <h1 class="hero-title">Share Extra Food, Stop Waste, Feed People.</h1>
+          <span class="hero-tagline">Turning surplus food into timely meals.</span>
+          <p class="hero-desc">
+            Connecting kitchens and shops with NGOs, charities, and animal shelters.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              id="heroDonateBtn"
+              href="donate.html"
+              data-requires-auth="true"
+              data-auth-next="donate.html"
+            >
+              Donate Food
+            </a>
+            <a class="btn btn-outline" href="available-food.html">
+              Find Food Donations
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-media">
+          <figure class="hero-image-card" style="margin: 0;">
+            <img
+              src="assets/images/hero-indian-meals.jpg"
+              alt="Clean steel bowls with fresh Indian rice, dal, chapatis, vegetable curry, and idli-sambar in a kitchen"
+            />
+            <figcaption class="hero-image-caption">
+              <span>Fresh Indian meals ready to share with people who need them</span>
+              <span class="badge badge--sample">Sample Photo</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPACT STATISTICS (CLEARLY LABELLED SAMPLE DATA) -->
+    <section class="impact-strip" aria-labelledby="impactHeading">
+      <div class="container">
+        <div class="impact-header">
+          <h2 id="impactHeading">Example Impact Numbers</h2>
+          <span class="impact-notice">Sample Numbers Only</span>
+        </div>
+
+        <div class="impact-grid">
+          <article class="impact-card">
+            <div class="impact-card__value">1,250+</div>
+            <div class="impact-card__label">Meals Shared</div>
+          </article>
+          <article class="impact-card">
+            <div class="impact-card__value">480 kg</div>
+            <div class="impact-card__label">Extra Food Saved</div>
+          </article>
+          <article class="impact-card">
+            <div class="impact-card__value">32</div>
+            <div class="impact-card__label">Partner Kitchens</div>
+          </article>
+          <article class="impact-card">
+            <div class="impact-card__value">18</div>
+            <div class="impact-card__label">NGOs &amp; Shelters</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPLORE RESCUE PLATE PAGES -->
+    <section class="section section--paper">
+      <div class="container">
+        <div class="section-header section-header--center">
+          <span class="eyebrow">Explore</span>
+          <h2 class="section-title">What You Can Do Here</h2>
+        </div>
+
+        <div class="overview-grid">
+          <article class="overview-card">
+            <h3>About Us</h3>
+            <p>Why we built Rescue Plate and how food sharing helps.</p>
+            <a class="overview-card__link" href="about.html">Read About Us →</a>
+          </article>
+
+          <article class="overview-card">
+            <h3>How It Works</h3>
+            <p>See the 4 easy steps to share and collect food.</p>
+            <a class="overview-card__link" href="how-it-works.html">See How It Works →</a>
+          </article>
+
+          <article class="overview-card">
+            <h3>Available Food</h3>
+            <p>Browse real food posts and filter by group or area.</p>
+            <a class="overview-card__link" href="available-food.html">See Available Food →</a>
+          </article>
+
+          <article class="overview-card" data-role-nav="donor">
+            <h3>Donate Food</h3>
+            <p>Post extra meals, bakery items, or safe animal food.</p>
+            <a class="overview-card__link" href="donate.html" data-requires-auth="true" data-auth-next="donate.html">Go to Donate Food →</a>
+          </article>
+
+          <article class="overview-card">
+            <h3>Animal Shelters</h3>
+            <p>Safe food rules for dogs, cats, cows, and biogas.</p>
+            <a class="overview-card__link" href="animal-shelters.html">Visit Animal Shelters →</a>
+          </article>
+
+          <article class="overview-card">
+            <h3>Contact Us</h3>
+            <p>Send a message or question to our team.</p>
+            <a class="overview-card__link" href="contact.html">Open Contact Page →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTNER ORGANISATIONS SECTION -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header section-header--center">
+          <span class="eyebrow">Who Can Join</span>
+          <h2 class="section-title">Our Community Partners</h2>
+        </div>
+
+        <div class="partners-grid">
+          <article class="partner-panel">
+            <h3>Food Donors</h3>
+            <div class="tag-list">
+              <span class="tag-pill">Restaurants</span>
+              <span class="tag-pill">Hotels</span>
+              <span class="tag-pill">Bakeries</span>
+              <span class="tag-pill">Supermarkets</span>
+              <span class="tag-pill">Individual Donors</span>
+            </div>
+          </article>
+
+          <article class="partner-panel">
+            <h3>Receiving Groups</h3>
+            <div class="tag-list">
+              <span class="tag-pill">NGOs &amp; Charities</span>
+              <span class="tag-pill">Dog Shelters</span>
+              <span class="tag-pill">Cat Shelters</span>
+              <span class="tag-pill">Cow Shelters (Gaushalas)</span>
+              <span class="tag-pill">Biogas Plants</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <span class="brand-mark" aria-hidden="true">✳</span>
+            <span>Rescue Plate</span>
+          </div>
+          <p class="footer-desc">
+            Turning surplus food into timely meals. A college project that helps kitchens share
+            extra food with NGOs, charities, and animal shelters.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Pages</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="available-food.html">Available Food</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">More</h3>
+          <ul class="footer-links">
+            <li><a href="donate.html">Donate Food</a></li>
+            <li><a href="animal-shelters.html">Animal Shelters</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Rescue Plate (College Project). Numbers and sample food cards are examples only.</span>
+        <span>Built with Flask, SQLite, HTML, CSS &amp; JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- NON-INTRUSIVE PHASE PREVIEW NOTIFICATION -->
+  <div class="phase-toast" id="phaseToast" role="status" aria-live="polite" hidden>
+    <span id="phaseToastMessage"></span>
+    <button class="phase-toast__close" id="phaseToastClose" type="button" aria-label="Dismiss notice">✕</button>
+  </div>
+
+  <!-- ORIGINAL INTRO ANIMATION & MULTI-PAGE NAVIGATION JAVASCRIPT -->
+  <script src="script.js"></script>
+</body>
+</html>

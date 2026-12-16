@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Sign Up — Rescue Plate</title>
+  <meta
+    name="description"
+    content="Create a Rescue Plate account for your restaurant, hotel, bakery, supermarket, NGO, animal shelter, or biogas plant."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+
+<body>
+  <a class="skip-to-content" href="#mainContent">Skip to main content</a>
+
+  <!-- RESPONSIVE SITE HEADER & NAVIGATION -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-shell">
+      <a class="brand-link" href="index.html" aria-label="Rescue Plate Home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-link__text">
+          <span class="brand-link__name">Rescue Plate</span>
+          <span class="brand-link__tagline">Turning surplus food into timely meals</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="navPanel"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-panel" id="navPanel" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="about.html">About Us</a></li>
+          <li><a class="nav-link" href="how-it-works.html">How It Works</a></li>
+          <li><a class="nav-link" href="available-food.html">Available Food</a></li>
+          <li data-role-nav="donor"><a class="nav-link" href="donate.html">Donate Food</a></li>
+          <li><a class="nav-link" href="animal-shelters.html">Animal Shelters</a></li>
+          <li><a class="nav-link" href="contact.html">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-actions" id="navAuthActions">
+          <a class="btn btn-outline btn-sm" href="login.html">Login</a>
+          <a class="btn btn-primary btn-sm" href="signup.html">Sign Up</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <section class="auth-section">
+      <div class="container auth-shell">
+
+        <div class="auth-card">
+          <span class="eyebrow">Join Rescue Plate</span>
+          <h1>Create Your Account</h1>
+          <p class="auth-card__subtitle">
+            Sign up as a food donor, NGO, animal shelter, or biogas plant.
+          </p>
+
+          <form id="signupForm" novalidate>
+            <div class="form-grid">
+
+              <div class="form-field form-field--full">
+                <label class="form-label" for="signupName">Your Full Name *</label>
+                <input
+                  class="form-input"
+                  id="signupName"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="e.g., Asha Nair"
+                  required
+                />
+              </div>
+
+              <div class="form-field form-field--full">
+                <label class="form-label" for="signupEmail">Email Address *</label>
+                <input
+                  class="form-input"
+                  id="signupEmail"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="e.g., asha@kitchen.org"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="signupPassword">Password (8+ characters) *</label>
+                <div class="password-wrap">
+                  <input
+                    class="form-input"
+                    id="signupPassword"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    placeholder="At least 8 characters"
+                    required
+                  />
+                  <button
+                    class="password-toggle"
+                    type="button"
+                    data-toggle-password="signupPassword"
+                    aria-label="Show password"
+                  >
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="signupConfirmPassword">Confirm Password *</label>
+                <div class="password-wrap">
+                  <input
+                    class="form-input"
+                    id="signupConfirmPassword"
+                    name="confirm_password"
+                    type="password"
+                    autocomplete="new-password"
+                    placeholder="Type password again"
+                    required
+                  />
+                  <button
+                    class="password-toggle"
+                    type="button"
+                    data-toggle-password="signupConfirmPassword"
+                    aria-label="Show confirm password"
+                  >
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="signupOrgName">Organisation / Group Name *</label>
+                <input
+                  class="form-input"
+                  id="signupOrgName"
+                  name="organisation_name"
+                  type="text"
+                  placeholder="e.g., Asha Food Centre or Green Hope NGO"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="signupOrgType">Type of Group *</label>
+                <select class="form-select" id="signupOrgType" name="organisation_type" required>
+                  <option value="">Choose your group type...</option>
+                  <optgroup label="Groups That Share Extra Food (Donors)">
+                    <option value="restaurant">Restaurant</option>
+                    <option value="hotel">Hotel</option>
+                    <option value="bakery">Bakery</option>
+                    <option value="supermarket">Supermarket</option>
+                    <option value="individual_donor">Individual Donor</option>
+                  </optgroup>
+                  <optgroup label="Groups That Collect Food (NGOs &amp; Shelters)">
+                    <option value="ngo">NGO / Charity</option>
+                    <option value="charity">Charity Home / Orphanage</option>
+                    <option value="dog_shelter">Dog Shelter</option>
+                    <option value="cat_shelter">Cat Shelter</option>
+                    <option value="cow_shelter">Cow Shelter / Gaushala</option>
+                    <option value="animal_shelter">Animal Shelter (General)</option>
+                    <option value="biogas_plant">Biogas Plant</option>
+                  </optgroup>
+                </select>
+              </div>
+
+            </div>
+
+            <div class="form-status" id="signupFormStatus" role="status" aria-live="polite" hidden></div>
+
+            <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+              <button class="btn btn-primary" id="signupSubmitBtn" type="submit">Create Account</button>
+              <a class="btn btn-outline" href="login.html" id="goToLoginAfterSignup" hidden>Go to Login →</a>
+            </div>
+          </form>
+
+          <p class="auth-switch">
+            Already have an account? <a href="login.html">Log in here</a>.
+          </p>
+        </div>
+
+        <aside class="info-stack" aria-label="Sign up guide">
+          <div class="info-box">
+            <img
+              src="assets/images/indian-thali-curry.jpg"
+              alt="Fresh chapatis, dal, rice, and vegetable curry packed cleanly"
+              style="border-radius: 10px; margin-bottom: 14px; height: 190px; width: 100%; object-fit: cover;"
+            />
+            <h3>Pick Your Group Type</h3>
+            <ul>
+              <li><strong>Donors:</strong> Restaurants, hotels, bakeries, supermarkets, and individual donors.</li>
+              <li><strong>Receivers:</strong> NGOs, charities, animal shelters, and biogas plants.</li>
+            </ul>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <span class="brand-mark" aria-hidden="true">✳</span>
+            <span>Rescue Plate</span>
+          </div>
+          <p class="footer-desc">
+            Turning surplus food into timely meals. A college project that helps kitchens share
+            extra food with NGOs, charities, and animal shelters.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Pages</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="available-food.html">Available Food</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">More</h3>
+          <ul class="footer-links">
+            <li><a href="donate.html">Donate Food</a></li>
+            <li><a href="animal-shelters.html">Animal Shelters</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Rescue Plate (College Project).</span>
+        <span>Built with Flask, SQLite, HTML, CSS &amp; JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="phase-toast" id="phaseToast" role="status" aria-live="polite" hidden>
+    <span id="phaseToastMessage"></span>
+    <button class="phase-toast__close" id="phaseToastClose" type="button" aria-label="Dismiss notice">✕</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
