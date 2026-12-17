@@ -2120,17 +2120,30 @@ function renderStatCards(items) {
   if (!grid) return;
   grid.textContent = '';
 
-  items.forEach(({ value, label }) => {
+  const iconTones = ['green', 'blue', 'warm', 'leaf'];
+  const defaultIcons = ['🍴', '📋', '⚖️', '🌱'];
+
+  items.forEach(({ value, label, icon, tone }, index) => {
     const card = document.createElement('article');
     card.className = 'dash-stat-card';
+
+    const iconEl = document.createElement('div');
+    iconEl.className = `dash-stat-card__icon dash-stat-card__icon--${tone || iconTones[index % iconTones.length]}`;
+    iconEl.setAttribute('aria-hidden', 'true');
+    iconEl.textContent = icon || defaultIcons[index % defaultIcons.length];
+
+    const bodyEl = document.createElement('div');
     const valEl = document.createElement('div');
     valEl.className = 'dash-stat-card__value';
     valEl.textContent = value;
     const lblEl = document.createElement('div');
     lblEl.className = 'dash-stat-card__label';
     lblEl.textContent = label;
-    card.appendChild(valEl);
-    card.appendChild(lblEl);
+
+    bodyEl.appendChild(valEl);
+    bodyEl.appendChild(lblEl);
+    card.appendChild(iconEl);
+    card.appendChild(bodyEl);
     grid.appendChild(card);
   });
 }
@@ -2148,10 +2161,10 @@ async function loadDashboardStats() {
   if (roleKind === 'donor') {
     if (!s) return;
     renderStatCards([
-      { value: s.total_donations, label: 'Total Food Posts' },
-      { value: s.available_donations, label: 'Available Now' },
-      { value: s.total_remaining_quantity_kg, label: 'Food Left (kg)' },
-      { value: s.pending_requests_received, label: 'Waiting Requests' }
+      { value: s.total_donations, label: 'Total Food Posts', icon: '🍽️', tone: 'green' },
+      { value: s.available_donations, label: 'Available Now', icon: '✅', tone: 'leaf' },
+      { value: s.total_remaining_quantity_kg, label: 'Food Left (kg)', icon: '🌱', tone: 'blue' },
+      { value: s.pending_requests_received, label: 'Waiting Requests', icon: '💙', tone: 'warm' }
     ]);
     return;
   }
@@ -2169,27 +2182,27 @@ async function loadDashboardStats() {
 
   if (roleKind === 'ngo') {
     renderStatCards([
-      { value: relevantAvailCount, label: 'Human Food Posts' },
-      { value: sentCount, label: 'Requests Sent' },
-      { value: completedCount, label: 'Completed Pickups' },
-      { value: ownOpenReqs, label: 'Your Food Needs' }
+      { value: relevantAvailCount, label: 'Human Food Posts', icon: '🍛', tone: 'green' },
+      { value: sentCount, label: 'Requests Sent', icon: '🤝', tone: 'blue' },
+      { value: completedCount, label: 'Completed Pickups', icon: '🌱', tone: 'leaf' },
+      { value: ownOpenReqs, label: 'Your Food Needs', icon: '📋', tone: 'warm' }
     ]);
   } else if (roleKind === 'shelter') {
     const shelterLabel = allowedFoodCats.length === 1
       ? `${FOOD_CATEGORY_LABELS[allowedFoodCats[0]]} Posts`
       : 'Animal Food Posts';
     renderStatCards([
-      { value: relevantAvailCount, label: shelterLabel },
-      { value: sentCount, label: 'Requests Sent' },
-      { value: completedCount, label: 'Completed Pickups' },
-      { value: ownOpenReqs, label: 'Shelter Needs' }
+      { value: relevantAvailCount, label: shelterLabel, icon: '🐾', tone: 'green' },
+      { value: sentCount, label: 'Requests Sent', icon: '🤝', tone: 'blue' },
+      { value: completedCount, label: 'Completed Pickups', icon: '🌱', tone: 'leaf' },
+      { value: ownOpenReqs, label: 'Shelter Needs', icon: '📋', tone: 'warm' }
     ]);
   } else {
     renderStatCards([
-      { value: relevantAvailCount, label: 'Organic Waste Posts' },
-      { value: sentCount, label: 'Requests Sent' },
-      { value: completedCount, label: 'Completed Pickups' },
-      { value: ownOpenReqs, label: 'Material Needs' }
+      { value: relevantAvailCount, label: 'Organic Waste Posts', icon: '♻️', tone: 'green' },
+      { value: sentCount, label: 'Requests Sent', icon: '🤝', tone: 'blue' },
+      { value: completedCount, label: 'Completed Pickups', icon: '🌱', tone: 'leaf' },
+      { value: ownOpenReqs, label: 'Material Needs', icon: '📋', tone: 'warm' }
     ]);
   }
 }
@@ -2206,8 +2219,13 @@ function configureRoleDashboardUI(roleKind, org) {
   const eyebrow = document.getElementById('dashRoleEyebrow');
   const heading = document.getElementById('dashOrgHeading');
   const subtitle = document.getElementById('dashOrgSubtitle');
-  const primaryTab = document.getElementById('dashTabPrimary');
-  const reqTab = document.getElementById('dashTabRequirements');
+  const primaryTab = document.getElementById('dashTabPrimaryLabel') || document.getElementById('dashTabPrimary');
+  const reqTab = document.getElementById('dashTabReqLabel') || document.getElementById('dashTabRequirements');
+  const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
+  if (sidebarLogoutBtn && sidebarLogoutBtn.dataset.bound !== 'true') {
+    sidebarLogoutBtn.dataset.bound = 'true';
+    sidebarLogoutBtn.addEventListener('click', logoutUser);
+  }
 
   const donorPanel = document.getElementById('donorDonationsPanel');
   const donorIncPanel = document.getElementById('donorIncomingRequestsPanel');
@@ -2230,7 +2248,7 @@ function configureRoleDashboardUI(roleKind, org) {
   const reqCategorySelect = document.getElementById('reqCategory');
 
   if (eyebrow) eyebrow.textContent = getOrganisationTypeLabel(org.type);
-  if (heading) heading.textContent = org.name || 'Group Dashboard';
+  if (heading) heading.textContent = org.name ? `Welcome, ${org.name}!` : 'Group Dashboard';
 
   if (roleKind === 'donor') {
     if (subtitle) subtitle.textContent = 'Manage your donations and answer food requests.';

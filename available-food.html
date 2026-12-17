@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="style.css" />
@@ -27,7 +27,9 @@
   <header class="site-header" id="siteHeader">
     <div class="container nav-shell">
       <a class="brand-link" href="index.html" aria-label="Rescue Plate Home">
-        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-leaf" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 4.5C13 4.5 7.5 8 5.6 14.2c-.4 1.3-.3 2.7.2 3.8l-1.5 1.5a.9.9 0 0 0 1.3 1.3l1.5-1.5c1.2.5 2.6.6 4 .1C17.2 17.5 20 12 19.5 4.5Zm-9.8 11.2c3.2-3.2 6.2-5.7 6.2-5.7s-2.5 3-5.7 6.2a4.6 4.6 0 0 1-.5-.5Z"/></svg>
+        </span>
         <span class="brand-link__text">
           <span class="brand-link__name">Rescue Plate</span>
           <span class="brand-link__tagline">Turning surplus food into timely meals</span>
@@ -127,47 +129,51 @@
             </button>
           </div>
 
-          <div class="form-status" id="liveFoodStatus" role="status" hidden></div>
+          <div class="discovery-split">
+            <div class="discovery-left">
+              <div class="form-status" id="liveFoodStatus" role="status" hidden></div>
 
-          <div class="food-grid" id="liveFoodGrid"></div>
+              <div class="food-grid" id="liveFoodGrid"></div>
 
-          <div class="empty-state" id="liveFoodEmpty" hidden>
-            <h3>No live donations match right now</h3>
-            <p>Check back soon or try another food group.</p>
-          </div>
-
-          <!-- NEARBY SEARCH & MAP -->
-          <div class="dash-panel" style="margin-top: 28px;">
-            <div class="dash-panel__head">
-              <h2>Nearby Food &amp; Map</h2>
-              <button class="btn btn-outline btn-sm" id="nearbyUseMyLocationBtn" type="button">
-                Use My Location
-              </button>
+              <div class="empty-state" id="liveFoodEmpty" hidden>
+                <h3>No live donations match right now</h3>
+                <p>Check back soon or try another food group.</p>
+              </div>
             </div>
 
-            <form id="nearbySearchForm" class="form-grid" style="margin-top: 0; margin-bottom: 16px;" novalidate>
-              <div class="form-field">
-                <label class="form-label" for="nearbyLat">Latitude *</label>
-                <input class="form-input" id="nearbyLat" type="number" step="any" placeholder="e.g., 12.9716" required />
+            <!-- NEARBY SEARCH & LIVE INTERACTIVE MAP (WIREFRAME PANEL 4) -->
+            <aside class="discovery-map-card" aria-label="Nearby food map">
+              <div class="dash-panel__head" style="margin-bottom: 12px;">
+                <h2 style="font-size: 1.15rem;">Nearby Food &amp; Map</h2>
+                <button class="btn btn-outline btn-sm" id="nearbyUseMyLocationBtn" type="button">
+                  Use My Location
+                </button>
               </div>
-              <div class="form-field">
-                <label class="form-label" for="nearbyLng">Longitude *</label>
-                <input class="form-input" id="nearbyLng" type="number" step="any" placeholder="e.g., 77.5946" required />
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="nearbyRadius">Search Distance (km)</label>
-                <input class="form-input" id="nearbyRadius" type="number" min="1" max="100" value="10" required />
-              </div>
-              <div class="form-field" style="justify-content: flex-end;">
-                <button class="btn btn-primary btn-sm" id="nearbySearchBtn" type="submit">Search Nearby Food</button>
-              </div>
-            </form>
 
-            <div class="form-status" id="nearbyStatus" role="status" hidden></div>
-            <div id="nearbyResultsList" style="display: grid; gap: 10px; margin-bottom: 18px;"></div>
+              <div class="map-container" id="availableFoodMap" aria-label="Map of nearby donations and partner locations"></div>
+              <p class="form-help" id="availableFoodMapNote" style="margin: 8px 0 14px;"></p>
 
-            <div class="map-container" id="availableFoodMap" aria-label="Map of nearby donations and partner locations"></div>
-            <p class="form-help" id="availableFoodMapNote" style="margin-top: 8px;"></p>
+              <form id="nearbySearchForm" class="form-grid" style="margin-top: 0; margin-bottom: 12px;" novalidate>
+                <div class="form-field">
+                  <label class="form-label" for="nearbyLat">Latitude *</label>
+                  <input class="form-input" id="nearbyLat" type="number" step="any" placeholder="e.g., 12.9716" required />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="nearbyLng">Longitude *</label>
+                  <input class="form-input" id="nearbyLng" type="number" step="any" placeholder="e.g., 77.5946" required />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="nearbyRadius">Distance (km)</label>
+                  <input class="form-input" id="nearbyRadius" type="number" min="1" max="100" value="10" required />
+                </div>
+                <div class="form-field" style="justify-content: flex-end;">
+                  <button class="btn btn-primary btn-sm" id="nearbySearchBtn" type="submit">Search Nearby</button>
+                </div>
+              </form>
+
+              <div class="form-status" id="nearbyStatus" role="status" hidden></div>
+              <div id="nearbyResultsList" style="display: grid; gap: 10px; margin-top: 10px;"></div>
+            </aside>
           </div>
         </div>
       </div>

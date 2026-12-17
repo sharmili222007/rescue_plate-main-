@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="theme.css" />
@@ -26,7 +26,9 @@
   <header class="site-header" id="siteHeader">
     <div class="container nav-shell">
       <a class="brand-link" href="index.html" aria-label="Rescue Plate Home">
-        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-leaf" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 4.5C13 4.5 7.5 8 5.6 14.2c-.4 1.3-.3 2.7.2 3.8l-1.5 1.5a.9.9 0 0 0 1.3 1.3l1.5-1.5c1.2.5 2.6.6 4 .1C17.2 17.5 20 12 19.5 4.5Zm-9.8 11.2c3.2-3.2 6.2-5.7 6.2-5.7s-2.5 3-5.7 6.2a4.6 4.6 0 0 1-.5-.5Z"/></svg>
+        </span>
         <span class="brand-link__text">
           <span class="brand-link__name">Rescue Plate</span>
           <span class="brand-link__tagline">Turning surplus food into timely meals</span>
@@ -69,84 +71,100 @@
 
   <main id="mainContent">
     <section class="auth-section">
-      <div class="container auth-shell">
+      <div class="container">
+        <div class="auth-split-card">
 
-        <div class="auth-card">
-          <span class="eyebrow">Welcome Back</span>
-          <h1>Log In to Rescue Plate</h1>
-          <p class="auth-card__subtitle">
-            Enter your email address and password to access your group account.
-          </p>
-
-          <div class="form-status" id="loginContextNotice" role="status" hidden></div>
-
-          <form id="loginForm" novalidate>
-            <div class="form-grid" style="grid-template-columns: 1fr;">
-              <div class="form-field">
-                <label class="form-label" for="loginEmail">Email Address *</label>
-                <input
-                  class="form-input"
-                  id="loginEmail"
-                  name="email"
-                  type="email"
-                  autocomplete="email"
-                  placeholder="e.g., asha@example.com"
-                  required
-                />
-              </div>
-
-              <div class="form-field">
-                <label class="form-label" for="loginPassword">Password *</label>
-                <div class="password-wrap">
-                  <input
-                    class="form-input"
-                    id="loginPassword"
-                    name="password"
-                    type="password"
-                    autocomplete="current-password"
-                    placeholder="Enter your password"
-                    required
-                  />
-                  <button
-                    class="password-toggle"
-                    type="button"
-                    data-toggle-password="loginPassword"
-                    aria-label="Show password"
-                  >
-                    Show
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-status" id="loginFormStatus" role="status" aria-live="polite" hidden></div>
-
-            <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
-              <button class="btn btn-primary" id="loginSubmitBtn" type="submit">Login</button>
-              <a class="btn btn-outline" href="index.html">Back to Home</a>
-            </div>
-          </form>
-
-          <p class="auth-switch">
-            New to Rescue Plate? <a href="signup.html">Create an account here</a>.
-          </p>
-        </div>
-
-        <aside class="info-stack" aria-label="Login information">
-          <div class="info-box">
+          <div class="auth-split-media">
             <img
               src="assets/images/hero-indian-meals.jpg"
               alt="Fresh Indian meals ready to share with local charities"
-              style="border-radius: 10px; margin-bottom: 14px; height: 210px; width: 100%; object-fit: cover;"
             />
-            <h3>With One Account You Can</h3>
-            <ul>
-              <li>Share extra food if you are a kitchen or shop.</li>
-              <li>Request safe food if you are an NGO, shelter, or biogas plant.</li>
-            </ul>
+            <div class="auth-split-media__content">
+              <span class="badge badge--green" style="margin-bottom: 12px;">Rescue Plate Community</span>
+              <h2>Together against food wastage</h2>
+              <p>Share extra meals from your kitchen or collect safe food for NGOs, shelters, and biogas plants.</p>
+            </div>
           </div>
-        </aside>
 
+          <div class="auth-split-form">
+            <div class="auth-card__brand" style="justify-content: flex-start; margin-bottom: 8px;">
+              <span class="brand-leaf" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 4.5C13 4.5 7.5 8 5.6 14.2c-.4 1.3-.3 2.7.2 3.8l-1.5 1.5a.9.9 0 0 0 1.3 1.3l1.5-1.5c1.2.5 2.6.6 4 .1C17.2 17.5 20 12 19.5 4.5Zm-9.8 11.2c3.2-3.2 6.2-5.7 6.2-5.7s-2.5 3-5.7 6.2a4.6 4.6 0 0 1-.5-.5Z"/></svg>
+              </span>
+              <span>Rescue Plate</span>
+            </div>
+            <h1>Welcome Back!</h1>
+            <p class="auth-card__subtitle">
+              Log in to continue to Rescue Plate.
+            </p>
+
+            <div class="form-status" id="loginContextNotice" role="status" hidden></div>
+
+            <form id="loginForm" novalidate>
+              <div class="form-grid" style="grid-template-columns: 1fr;">
+                <div class="form-field">
+                  <label class="form-label" for="loginEmail">Email Address *</label>
+                  <div class="input-icon-wrap">
+                    <span class="input-icon-wrap__icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                    </span>
+                    <input
+                      class="form-input"
+                      id="loginEmail"
+                      name="email"
+                      type="email"
+                      autocomplete="email"
+                      placeholder="e.g., asha@example.com"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="loginPassword">Password *</label>
+                  <div class="input-icon-wrap password-wrap">
+                    <span class="input-icon-wrap__icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    </span>
+                    <input
+                      class="form-input"
+                      id="loginPassword"
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      placeholder="Enter your password"
+                      required
+                    />
+                    <button
+                      class="password-toggle"
+                      type="button"
+                      data-toggle-password="loginPassword"
+                      aria-label="Show password"
+                    >
+                      Show
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="auth-remember-row">
+                <span class="form-help">Secured with JWT session authentication</span>
+                <a href="contact.html" style="color: var(--green); font-weight: 600;">Need help?</a>
+              </div>
+
+              <div class="form-status" id="loginFormStatus" role="status" aria-live="polite" hidden></div>
+
+              <div style="margin-top: 20px; display: grid; gap: 10px;">
+                <button class="btn btn-primary btn-block" id="loginSubmitBtn" type="submit">Login</button>
+              </div>
+            </form>
+
+            <p class="auth-switch">
+              Don't have an account? <a href="signup.html">Sign Up</a>
+            </p>
+          </div>
+
+        </div>
       </div>
     </section>
   </main>

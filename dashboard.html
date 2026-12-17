@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="style.css" />
@@ -27,7 +27,9 @@
   <header class="site-header" id="siteHeader">
     <div class="container nav-shell">
       <a class="brand-link" href="index.html" aria-label="Rescue Plate Home">
-        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-leaf" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 4.5C13 4.5 7.5 8 5.6 14.2c-.4 1.3-.3 2.7.2 3.8l-1.5 1.5a.9.9 0 0 0 1.3 1.3l1.5-1.5c1.2.5 2.6.6 4 .1C17.2 17.5 20 12 19.5 4.5Zm-9.8 11.2c3.2-3.2 6.2-5.7 6.2-5.7s-2.5 3-5.7 6.2a4.6 4.6 0 0 1-.5-.5Z"/></svg>
+        </span>
         <span class="brand-link__text">
           <span class="brand-link__name">Rescue Plate</span>
           <span class="brand-link__tagline">Turning surplus food into timely meals</span>
@@ -70,42 +72,73 @@
 
   <main id="mainContent">
 
-    <section class="page-banner">
+    <section class="dash-section-wrap">
       <div class="container">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="index.html">Home</a>
-          <span aria-hidden="true">/</span>
-          <span>Dashboard</span>
-        </nav>
-        <span class="eyebrow" id="dashRoleEyebrow">Your Account</span>
-        <h1 id="dashOrgHeading">Group Dashboard</h1>
-        <p id="dashOrgSubtitle">Your group workspace.</p>
-      </div>
-    </section>
+        <div class="dash-shell">
 
-    <section class="section section--paper">
-      <div class="container">
+          <!-- DARK FOREST GREEN SIDEBAR (WIREFRAME PANELS 3 & 5) -->
+          <aside class="dash-sidebar" aria-label="Dashboard navigation">
+            <a class="dash-sidebar__brand" href="index.html">
+              <span class="brand-leaf" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 4.5C13 4.5 7.5 8 5.6 14.2c-.4 1.3-.3 2.7.2 3.8l-1.5 1.5a.9.9 0 0 0 1.3 1.3l1.5-1.5c1.2.5 2.6.6 4 .1C17.2 17.5 20 12 19.5 4.5Zm-9.8 11.2c3.2-3.2 6.2-5.7 6.2-5.7s-2.5 3-5.7 6.2a4.6 4.6 0 0 1-.5-.5Z"/></svg>
+              </span>
+              <span>Rescue Plate</span>
+            </a>
 
-        <div class="form-status" id="dashGlobalStatus" role="status" aria-live="polite" hidden></div>
+            <nav class="dash-sidebar__nav" role="tablist" aria-label="Dashboard sections">
+              <button class="dash-nav-btn is-active" id="dashTabPrimary" type="button" role="tab" aria-selected="true" data-dash-tab="donations">
+                <span aria-hidden="true">🏠</span>
+                <span id="dashTabPrimaryLabel">Dashboard</span>
+              </button>
+              <a class="dash-nav-btn" data-role-nav="donor" href="donate.html">
+                <span aria-hidden="true">➕</span>
+                <span>Post Donation</span>
+              </a>
+              <a class="dash-nav-btn" href="available-food.html">
+                <span aria-hidden="true">🗺️</span>
+                <span>Find Food Map</span>
+              </a>
+              <button class="dash-nav-btn" id="dashTabRequirements" type="button" role="tab" aria-selected="false" data-dash-tab="requirements">
+                <span aria-hidden="true">📋</span>
+                <span id="dashTabReqLabel">Food Needs &amp; Offers</span>
+              </button>
+              <button class="dash-nav-btn" type="button" role="tab" aria-selected="false" data-dash-tab="messages">
+                <span aria-hidden="true">💬</span>
+                <span>Messages</span>
+              </button>
+              <button class="dash-nav-btn" type="button" role="tab" aria-selected="false" data-dash-tab="profile">
+                <span aria-hidden="true">👤</span>
+                <span>Profile &amp; Map</span>
+              </button>
+            </nav>
 
-        <!-- LIVE STATISTICS (ADAPTED PER ROLE) -->
-        <div class="dash-stats" id="dashStatsGrid"></div>
+            <div class="dash-sidebar__divider"></div>
 
-        <!-- DASHBOARD WORKSPACE TABS -->
-        <div class="dash-tabs" role="tablist" aria-label="Dashboard sections">
-          <button class="dash-tab is-active" id="dashTabPrimary" type="button" role="tab" aria-selected="true" data-dash-tab="donations">
-            Workspace
-          </button>
-          <button class="dash-tab" id="dashTabRequirements" type="button" role="tab" aria-selected="false" data-dash-tab="requirements">
-            Food Needs &amp; Offers
-          </button>
-          <button class="dash-tab" type="button" role="tab" aria-selected="false" data-dash-tab="messages">
-            Messages
-          </button>
-          <button class="dash-tab" type="button" role="tab" aria-selected="false" data-dash-tab="profile">
-            Group Profile &amp; Map Location
-          </button>
-        </div>
+            <button class="dash-nav-btn" id="sidebarLogoutBtn" type="button">
+              <span aria-hidden="true">🚪</span>
+              <span>Logout</span>
+            </button>
+          </aside>
+
+          <!-- RIGHT WORKSPACE -->
+          <div class="dash-main">
+
+            <div class="dash-topbar">
+              <div>
+                <span class="eyebrow" id="dashRoleEyebrow">Your Account</span>
+                <h1 id="dashOrgHeading">Group Dashboard</h1>
+                <p id="dashOrgSubtitle">Your group workspace.</p>
+              </div>
+              <div class="dash-topbar__actions">
+                <a class="btn btn-primary btn-sm" data-role-nav="donor" href="donate.html">+ Post Surplus Food</a>
+                <a class="btn btn-outline btn-sm" href="available-food.html">Browse Food Map</a>
+              </div>
+            </div>
+
+            <div class="form-status" id="dashGlobalStatus" role="status" aria-live="polite" hidden></div>
+
+            <!-- LIVE STATISTICS (ADAPTED PER ROLE WITH WIREFRAME ICONS) -->
+            <div class="dash-stats" id="dashStatsGrid"></div>
 
         <!-- TAB 1: ROLE-SPECIFIC PRIMARY WORKSPACE -->
         <div class="dash-tab-content" data-dash-panel="donations">
@@ -504,6 +537,8 @@
           </div>
         </div>
 
+          </div>
+        </div>
       </div>
     </section>
 

@@ -1,38 +1,33 @@
-/* RESCUE PLATE — THEME TOKENS & INTRO ANIMATION THEME */
+/* RESCUE PLATE — WIREFRAME THEME TOKENS & INTRO ANIMATION THEME */
 
-/* Font imports */
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 
-/* Rescue Plate visual identity tokens (Forest Green, Fresh Green, Warm Cream, White, Dark Charcoal, Subtle Accent) */
 :root {
-  --rp-forest: #1f4b37;
-  --rp-forest-dark: #143426;
-  --rp-fresh: #2f8f5b;
-  --rp-cream: #f8f6ef;
-  --rp-paper: #fffefa;
+  --rp-forest: #124734;
+  --rp-forest-dark: #0c3526;
+  --rp-fresh: #228b4e;
+  --rp-cream: #f2f7f4;
+  --rp-paper: #ffffff;
   --rp-white: #ffffff;
-  --rp-charcoal: #20291f;
+  --rp-charcoal: #16241c;
   --rp-amber: #e89b2d;
   --rp-orange: #e87d4a;
   --rp-beet-dark: #4E1130;
   --rp-mango: #FFC145;
-  --rp-line: rgba(32, 41, 31, 0.12);
+  --rp-line: rgba(18, 71, 52, 0.12);
 }
 
-/* Main website base theme */
 body {
   background: var(--rp-cream);
   color: var(--rp-charcoal);
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", "DM Sans", system-ui, sans-serif;
   line-height: 1.6;
 }
 
-/* Brand mark */
 body .brand-mark {
-  color: var(--rp-orange);
+  color: var(--rp-fresh);
 }
 
-/* Keyboard accessibility */
 body :focus-visible {
   outline: 3px solid var(--rp-amber);
   outline-offset: 2px;
@@ -54,7 +49,6 @@ body .intro .brand-mark {
   color: var(--rp-mango);
 }
 
-/* Preserved original skip intro button */
 body .skip-intro {
   background: transparent;
   color: #fff;
