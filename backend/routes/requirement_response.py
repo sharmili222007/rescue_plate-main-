@@ -156,6 +156,7 @@ def get_responses(requirement_id):
     for response, responder in results:
         responses_list.append({
             "response_id": response.id,
+            "organisation_id": responder.id,
             "organisation_name": responder.organisation_name,
             "organisation_type": responder.organisation_type,
             "offered_quantity": response.offered_quantity,
@@ -277,4 +278,62 @@ def decide_requirement_response(requirement_id, response_id):
         ),
         "remaining_quantity": remaining_quantity,
         "requirement_status": requirement.status
+    }), 200
+
+
+@response_bp.route(
+    "/requirements/responses/sent",
+    methods=["GET"]
+)
+@jwt_required()
+def get_sent_responses():
+
+    user_id = get_jwt_identity()
+    organisation = Organisation.query.filter_by(
+        user_id=int(user_id)
+    ).first()
+
+    if not organisation:
+        return jsonify({"error": "Organisation not found"}), 404
+
+    results = (
+        db.session.query(
+            RequirementResponse,
+            OrganisationRequirement,
+            Organisation
+        )
+        .join(
+            OrganisationRequirement,
+            RequirementResponse.requirement_id == OrganisationRequirement.id
+        )
+        .join(
+            Organisation,
+            OrganisationRequirement.organisation_id == Organisation.id
+        )
+        .filter(
+            RequirementResponse.organisation_id == organisation.id
+        )
+        .order_by(RequirementResponse.id.desc())
+        .all()
+    )
+
+    sent_list = []
+    for resp, req, target_org in results:
+        sent_list.append({
+            "response_id": resp.id,
+            "requirement_id": req.id,
+            "requirement_title": req.title,
+            "requirement_category": req.requirement_category,
+            "unit": req.unit,
+            "target_organisation_id": target_org.id,
+            "target_organisation": target_org.organisation_name,
+            "offered_quantity": resp.offered_quantity,
+            "message": resp.message,
+            "status": resp.status
+        })
+
+    return jsonify({
+        "message": "Sent requirement offers retrieved successfully",
+        "total_responses": len(sent_list),
+        "responses": sent_list
     }), 200

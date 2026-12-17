@@ -7,7 +7,8 @@ from extensions import db
 from models import (
     Organisation,
     FoodDonation,
-    DonationRequest
+    DonationRequest,
+    OrganisationRequirement
 )
 
 dashboard_bp = Blueprint("dashboard", __name__)
@@ -77,6 +78,17 @@ def organisation_dashboard():
         status="completed"
     ).count()
 
+    # Total requests sent by this recipient organisation
+    total_requests_sent = DonationRequest.query.filter_by(
+        organisation_id=organisation_id
+    ).count()
+
+    # Open requirements posted by this organisation
+    open_requirements = OrganisationRequirement.query.filter_by(
+        organisation_id=organisation_id,
+        status="open"
+    ).count()
+
     return jsonify({
         "message": "Dashboard statistics retrieved successfully",
         "organisation_name": organisation.organisation_name,
@@ -88,6 +100,8 @@ def organisation_dashboard():
             ),
             "pending_requests_received": pending_requests,
             "accepted_requests_received": accepted_requests,
-            "completed_requests_sent": completed_requests
+            "completed_requests_sent": completed_requests,
+            "total_requests_sent": total_requests_sent,
+            "open_requirements": open_requirements
         }
     }), 200

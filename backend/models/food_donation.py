@@ -71,3 +71,7 @@ class FoodDonation(db.Model):
         db.DateTime,
         default=lambda: datetime.now(timezone.utc)
     )
+    image_url = db.Column(
+        db.String(500),
+        nullable=True
+    )

@@ -17,12 +17,12 @@ def register():
     if not data:
         return jsonify({"error": "JSON data is required"}), 400
 
-    name = data.get("name")
-    email = data.get("email")
-    password = data.get("password")
-    account_type = data.get("account_type")
-    organisation_name = data.get("organisation_name")
-    organisation_type = data.get("organisation_type")
+    name = str(data.get("name") or "").strip()
+    email = str(data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    account_type = str(data.get("account_type") or "").strip()
+    organisation_name = str(data.get("organisation_name") or "").strip()
+    organisation_type = str(data.get("organisation_type") or "").strip().lower()
 
     if not all([name, email, password, account_type,
                 organisation_name, organisation_type]):
@@ -31,10 +31,12 @@ def register():
     if account_type != "organisation":
         return jsonify({"error": "Invalid account type"}), 400
 
-    if len(password) < 8:
+    if not isinstance(password, str) or len(password) < 8:
         return jsonify({"error": "Password must contain at least 8 characters"}), 400
 
-    existing_user = User.query.filter_by(email=email).first()
+    existing_user = User.query.filter(
+        db.func.lower(User.email) == email
+    ).first()
 
     if existing_user:
         return jsonify({"error": "Email already registered"}), 409
@@ -75,15 +77,17 @@ def login():
     if not data:
         return jsonify({"error": "JSON data is required"}), 400
 
-    email = data.get("email")
-    password = data.get("password")
+    email = str(data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
 
     if not email or not password:
         return jsonify({
             "error": "Email and password are required"
         }), 400
 
-    user = User.query.filter_by(email=email).first()
+    user = User.query.filter(
+        db.func.lower(User.email) == email
+    ).first()
 
     if not user or not check_password_hash(
         user.password_hash, password

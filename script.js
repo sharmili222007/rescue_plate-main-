@@ -566,8 +566,29 @@ async function initializeSession() {
         dashGlobal.textContent = `Cannot connect to the Rescue Plate server at ${RESCUE_PLATE_CONFIG.API_BASE_URL}.`;
         dashGlobal.hidden = false;
       }
+      if (cachedSession && cachedSession.organisation) {
+        configureRoleDashboardUI(getDashboardRoleKind(cachedSession.organisation.type), cachedSession.organisation);
+        initDashboardTabs();
+      }
+      ['myDonationsBody', 'incomingRequestsBody', 'outgoingRequestsBody'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '<tr><td colspan="7">Server is offline. Could not load data.</td></tr>';
+      });
+      ['requirementsListContainer', 'donorSentOffersList', 'receivedMessagesList', 'sentMessagesList'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '<p class="form-help">Server is offline. Could not load data.</p>';
+      });
     }
   }
+}
+
+function handleUnauthorizedApiResponse(res, fallbackNextPage) {
+  if (res && (res.status === 401 || res.status === 422)) {
+    clearAuthSession();
+    redirectToLogin(fallbackNextPage || getCurrentPageFilename(), 'expired');
+    return true;
+  }
+  return false;
 }
 
 // Intercept protected actions across pages
@@ -935,12 +956,7 @@ function resetUploadedPhotoState(clearInput = true) {
   if (uploadPhotoStatus) uploadPhotoStatus.hidden = true;
 }
 
-async function uploadSelectedDonationPhoto() {
-  if (!donatePhotoInput || !donatePhotoInput.files || !donatePhotoInput.files[0]) {
-    return { ok: true, skipped: true };
-  }
-
-  const file = donatePhotoInput.files[0];
+async function uploadImageFileToServer(file, nextPage = 'donate.html') {
   const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
   if (!allowedTypes.includes(file.type)) {
     return { ok: false, error: 'Please choose a PNG, JPG, JPEG, or WEBP image file.' };
@@ -952,22 +968,12 @@ async function uploadSelectedDonationPhoto() {
   const token = getStoredToken();
   if (!token || isTokenExpiredLocally(token)) {
     clearAuthSession();
-    redirectToLogin('donate.html', 'auth_required');
+    redirectToLogin(nextPage, 'auth_required');
     return { ok: false, error: 'Please log in first.' };
   }
 
   const formData = new FormData();
   formData.append('image', file);
-
-  if (uploadPhotoBtn) {
-    uploadPhotoBtn.disabled = true;
-    uploadPhotoBtn.textContent = 'Uploading...';
-  }
-  if (uploadPhotoStatus) {
-    uploadPhotoStatus.className = 'form-status';
-    uploadPhotoStatus.textContent = 'Uploading photo to the server...';
-    uploadPhotoStatus.hidden = false;
-  }
 
   try {
     const response = await window.fetch(`${RESCUE_PLATE_CONFIG.API_BASE_URL}/api/upload-image`, {
@@ -985,60 +991,83 @@ async function uploadSelectedDonationPhoto() {
       data = null;
     }
 
-    if (uploadPhotoBtn) {
-      uploadPhotoBtn.disabled = false;
-      uploadPhotoBtn.textContent = 'Upload Photo Now';
-    }
-
     if (response.status === 401 || response.status === 422) {
       clearAuthSession();
-      redirectToLogin('donate.html', 'expired');
+      redirectToLogin(nextPage, 'expired');
       return { ok: false, error: 'Your login session expired. Please log in again.' };
     }
 
     if (!response.ok || !data || !data.image_url) {
-      const errMsg = (data && data.error) ? data.error : 'Could not upload the photo. Please try again.';
-      if (uploadPhotoStatus) {
-        uploadPhotoStatus.className = 'form-status form-status--error';
-        uploadPhotoStatus.textContent = errMsg;
-        uploadPhotoStatus.hidden = false;
-      }
-      return { ok: false, error: errMsg };
+      return {
+        ok: false,
+        error: (data && data.error) ? data.error : 'Could not upload the photo. Please try again.'
+      };
     }
 
-    const fullUrl = `${RESCUE_PLATE_CONFIG.API_BASE_URL}${data.image_url}`;
-    uploadedImageState = {
+    return {
+      ok: true,
       filename: data.filename,
       imageUrl: data.image_url,
-      fullUrl
+      fullUrl: resolveApiImageUrl(data.image_url)
     };
-
-    if (donatePhotoPreviewImg) donatePhotoPreviewImg.src = fullUrl;
-    if (donatePhotoPreview) donatePhotoPreview.hidden = false;
-    if (donatePhotoServerNote) {
-      donatePhotoServerNote.textContent = `Uploaded to server: ${data.image_url} (shown directly from Flask server)`;
-    }
-    if (uploadPhotoBtn) uploadPhotoBtn.hidden = true;
-    if (uploadPhotoStatus) {
-      uploadPhotoStatus.className = 'form-status form-status--success';
-      uploadPhotoStatus.textContent = 'Photo uploaded! You can see the saved photo preview below.';
-      uploadPhotoStatus.hidden = false;
-    }
-
-    return { ok: true, data: uploadedImageState };
   } catch {
-    if (uploadPhotoBtn) {
-      uploadPhotoBtn.disabled = false;
-      uploadPhotoBtn.textContent = 'Upload Photo Now';
-    }
-    const netMsg = `Cannot reach the server at ${RESCUE_PLATE_CONFIG.API_BASE_URL} to upload the photo.`;
+    return {
+      ok: false,
+      error: `Cannot reach the server at ${RESCUE_PLATE_CONFIG.API_BASE_URL} to upload the photo.`
+    };
+  }
+}
+
+async function uploadSelectedDonationPhoto() {
+  if (!donatePhotoInput || !donatePhotoInput.files || !donatePhotoInput.files[0]) {
+    return { ok: true, skipped: true };
+  }
+
+  if (uploadPhotoBtn) {
+    uploadPhotoBtn.disabled = true;
+    uploadPhotoBtn.textContent = 'Uploading...';
+  }
+  if (uploadPhotoStatus) {
+    uploadPhotoStatus.className = 'form-status';
+    uploadPhotoStatus.textContent = 'Uploading photo to the server...';
+    uploadPhotoStatus.hidden = false;
+  }
+
+  const result = await uploadImageFileToServer(donatePhotoInput.files[0], 'donate.html');
+
+  if (uploadPhotoBtn) {
+    uploadPhotoBtn.disabled = false;
+    uploadPhotoBtn.textContent = 'Upload Photo Now';
+  }
+
+  if (!result.ok) {
     if (uploadPhotoStatus) {
       uploadPhotoStatus.className = 'form-status form-status--error';
-      uploadPhotoStatus.textContent = netMsg;
+      uploadPhotoStatus.textContent = result.error;
       uploadPhotoStatus.hidden = false;
     }
-    return { ok: false, error: netMsg };
+    return { ok: false, error: result.error };
   }
+
+  uploadedImageState = {
+    filename: result.filename,
+    imageUrl: result.imageUrl,
+    fullUrl: result.fullUrl
+  };
+
+  if (donatePhotoPreviewImg) donatePhotoPreviewImg.src = result.fullUrl;
+  if (donatePhotoPreview) donatePhotoPreview.hidden = false;
+  if (donatePhotoServerNote) {
+    donatePhotoServerNote.textContent = `Uploaded to server: ${result.imageUrl} (saved with donation)`;
+  }
+  if (uploadPhotoBtn) uploadPhotoBtn.hidden = true;
+  if (uploadPhotoStatus) {
+    uploadPhotoStatus.className = 'form-status form-status--success';
+    uploadPhotoStatus.textContent = 'Photo uploaded! You can see the saved photo preview below.';
+    uploadPhotoStatus.hidden = false;
+  }
+
+  return { ok: true, data: uploadedImageState };
 }
 
 if (donatePhotoInput && donatePhotoPreview && donatePhotoPreviewImg) {
@@ -1228,7 +1257,8 @@ if (donateForm && donateFormStatus) {
       preparation_time: prepTime,
       expiry_time: expiryTime,
       pickup_location: location,
-      description: notes
+      description: notes,
+      image_url: uploadedImageState.imageUrl
     };
 
     if (latRaw !== '' && lngRaw !== '') {
@@ -1352,24 +1382,20 @@ function getSessionDonationImage(donationId) {
   }
 }
 
-function getBrowserSentRequests(orgId = null) {
-  try {
-    const raw = window.localStorage.getItem('rp_browser_sent_requests');
-    const list = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(list)) return [];
-    if (orgId != null) {
-      return list.filter((item) => item.organisation_id == null || item.organisation_id === orgId);
-    }
-    return list;
-  } catch {
-    return [];
+function resolveApiImageUrl(rawUrl, fallbackDonationId = null) {
+  if (rawUrl && typeof rawUrl === 'string' && rawUrl.trim()) {
+    const trimmed = rawUrl.trim();
+    return trimmed.startsWith('http://') || trimmed.startsWith('https://')
+      ? trimmed
+      : `${RESCUE_PLATE_CONFIG.API_BASE_URL}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
   }
+  return fallbackDonationId != null ? getSessionDonationImage(fallbackDonationId) : null;
 }
 
-function saveBrowserSentRequest(item) {
-  const list = getBrowserSentRequests().filter((r) => r.request_id !== item.request_id);
-  list.unshift(item);
-  window.localStorage.setItem('rp_browser_sent_requests', JSON.stringify(list));
+function isDonationPastExpiry(expiryIso) {
+  if (!expiryIso) return false;
+  const dt = new Date(expiryIso);
+  return !Number.isNaN(dt.getTime()) && dt <= new Date();
 }
 
 function openModal(modalId) {
@@ -1466,7 +1492,15 @@ function renderLeafletLocationsMap(containerId, noteId, locations, extraPoints =
   const bounds = [];
   validPoints.forEach((p) => {
     const marker = window.L.marker([p.lat, p.lng]).addTo(map);
-    marker.bindPopup(`<strong>${p.title}</strong><br>${p.subtitle}`);
+    const popupNode = document.createElement('div');
+    const popupTitle = document.createElement('strong');
+    popupTitle.textContent = p.title;
+    popupNode.appendChild(popupTitle);
+    if (p.subtitle) {
+      popupNode.appendChild(document.createElement('br'));
+      popupNode.appendChild(document.createTextNode(p.subtitle));
+    }
+    marker.bindPopup(popupNode);
     bounds.push([p.lat, p.lng]);
   });
 
@@ -1541,19 +1575,121 @@ async function loadPublicRequirements(session = null) {
     } else if (roleKind === 'donor') {
       const link = document.createElement('a');
       link.className = 'overview-card__link';
-      link.href = 'dashboard.html';
+      link.href = 'dashboard.html?tab=requirements';
       link.textContent = 'Offer Food in Dashboard →';
       card.appendChild(link);
-    } else if (req.organisation_name === org.name) {
+    } else if (req.organisation_id != null ? req.organisation_id === org.id : req.organisation_name === org.name) {
       const link = document.createElement('a');
       link.className = 'overview-card__link';
-      link.href = 'dashboard.html';
+      link.href = 'dashboard.html?tab=requirements';
       link.textContent = 'View Offers in Dashboard →';
       card.appendChild(link);
     }
 
     grid.appendChild(card);
   });
+}
+
+function buildFoodDonationCard(item, options = {}) {
+  const ownOrgId = options.ownOrgId || null;
+  const isDonorRole = Boolean(options.isDonorRole);
+  const expired = isDonationPastExpiry(item.expiry_time);
+
+  const card = document.createElement('article');
+  card.className = 'food-card';
+
+  const imgSrc = resolveApiImageUrl(item.image_url, item.id);
+  if (imgSrc) {
+    const media = document.createElement('div');
+    media.className = 'food-card__media';
+    const img = document.createElement('img');
+    img.src = imgSrc;
+    img.alt = `${item.food_name} photo`;
+    img.addEventListener('error', () => {
+      media.hidden = true;
+    });
+    const tag = document.createElement('span');
+    tag.className = 'badge badge--green food-card__badge';
+    tag.textContent = 'Food Photo';
+    media.appendChild(img);
+    media.appendChild(tag);
+    card.appendChild(media);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'food-card__body';
+
+  const badgesWrap = document.createElement('div');
+  badgesWrap.style.display = 'flex';
+  badgesWrap.style.flexWrap = 'wrap';
+  badgesWrap.style.gap = '6px';
+
+  const catBadge = document.createElement('span');
+  catBadge.className = 'badge badge--green';
+  catBadge.textContent = FOOD_CATEGORY_LABELS[item.food_category] || item.food_category;
+  badgesWrap.appendChild(catBadge);
+
+  if (expired) {
+    const expBadge = document.createElement('span');
+    expBadge.className = 'badge badge--sample';
+    expBadge.textContent = 'Past Good-Until Time';
+    badgesWrap.appendChild(expBadge);
+  }
+
+  const title = document.createElement('h3');
+  title.className = 'food-card__title';
+  title.textContent = item.food_name;
+
+  const meta = document.createElement('div');
+  meta.className = 'food-card__meta';
+  const metaRows = [
+    `Amount: ${item.quantity} kg`,
+    `Pickup: ${item.pickup_location}`
+  ];
+  if (item.organisation_name) {
+    metaRows.push(`Donor: ${item.organisation_name}`);
+  }
+  metaRows.forEach((txt) => {
+    const sp = document.createElement('span');
+    sp.textContent = txt;
+    meta.appendChild(sp);
+  });
+
+  const footer = document.createElement('div');
+  footer.className = 'food-card__footer';
+
+  const detailsBtn = document.createElement('button');
+  detailsBtn.type = 'button';
+  detailsBtn.className = 'btn btn-outline btn-sm';
+  detailsBtn.textContent = 'See Details';
+  detailsBtn.addEventListener('click', () => openLiveDonationDetails(item.id));
+  footer.appendChild(detailsBtn);
+
+  if (ownOrgId && item.organisation_id === ownOrgId) {
+    const ownBadge = document.createElement('span');
+    ownBadge.className = 'badge badge--sample';
+    ownBadge.textContent = 'Your Post';
+    footer.appendChild(ownBadge);
+  } else if (isDonorRole) {
+    const donorNote = document.createElement('span');
+    donorNote.className = 'badge badge--green';
+    donorNote.textContent = 'Donor View Only';
+    footer.appendChild(donorNote);
+  } else {
+    const reqBtn = document.createElement('button');
+    reqBtn.type = 'button';
+    reqBtn.className = 'btn btn-primary btn-sm';
+    reqBtn.textContent = item.food_category === 'biogas' ? 'Request Waste' : 'Request Food';
+    reqBtn.addEventListener('click', () => openRequestFoodModal(item));
+    footer.appendChild(reqBtn);
+  }
+
+  body.appendChild(badgesWrap);
+  body.appendChild(title);
+  body.appendChild(meta);
+  body.appendChild(footer);
+  card.appendChild(body);
+  return card;
 }
 
 function renderLiveDonations() {
@@ -1573,7 +1709,7 @@ function renderLiveDonations() {
   const filtered = liveDonationsCache.filter((item) => {
     if (!allowedCats.includes(item.food_category)) return false;
     const matchesCat = selectedCat === 'all' || item.food_category === selectedCat;
-    const hay = `${item.food_name} ${item.pickup_location} ${item.description || ''}`.toLowerCase();
+    const hay = `${item.food_name} ${item.pickup_location} ${item.organisation_name || ''} ${item.description || ''}`.toLowerCase();
     const matchesQuery = !query || hay.includes(query);
     return matchesCat && matchesQuery;
   });
@@ -1585,90 +1721,11 @@ function renderLiveDonations() {
   }
   if (emptyEl) emptyEl.hidden = true;
 
-  const ownOrgId = currentSessionForAvailableFood && currentSessionForAvailableFood.organisation
-    ? currentSessionForAvailableFood.organisation.id
-    : null;
+  const ownOrgId = org ? org.id : null;
+  const isDonorRole = org ? getDashboardRoleKind(org.type) === 'donor' : false;
 
   filtered.forEach((item) => {
-    const card = document.createElement('article');
-    card.className = 'food-card';
-
-    const sessionImg = getSessionDonationImage(item.id);
-    if (sessionImg) {
-      const media = document.createElement('div');
-      media.className = 'food-card__media';
-      const img = document.createElement('img');
-      img.src = sessionImg;
-      img.alt = `${item.food_name} photo`;
-      const tag = document.createElement('span');
-      tag.className = 'badge badge--green food-card__badge';
-      tag.textContent = 'Session Photo';
-      media.appendChild(img);
-      media.appendChild(tag);
-      card.appendChild(media);
-    }
-
-    const body = document.createElement('div');
-    body.className = 'food-card__body';
-
-    const catBadge = document.createElement('span');
-    catBadge.className = 'badge badge--green';
-    catBadge.textContent = FOOD_CATEGORY_LABELS[item.food_category] || item.food_category;
-
-    const title = document.createElement('h3');
-    title.className = 'food-card__title';
-    title.textContent = item.food_name;
-
-    const meta = document.createElement('div');
-    meta.className = 'food-card__meta';
-    [
-      `Amount: ${item.quantity} kg`,
-      `Pickup: ${item.pickup_location}`
-    ].forEach((txt) => {
-      const sp = document.createElement('span');
-      sp.textContent = txt;
-      meta.appendChild(sp);
-    });
-
-    const footer = document.createElement('div');
-    footer.className = 'food-card__footer';
-
-    const detailsBtn = document.createElement('button');
-    detailsBtn.type = 'button';
-    detailsBtn.className = 'btn btn-outline btn-sm';
-    detailsBtn.textContent = 'See Details';
-    detailsBtn.addEventListener('click', () => openLiveDonationDetails(item.id));
-    footer.appendChild(detailsBtn);
-
-    if (ownOrgId && item.organisation_id === ownOrgId) {
-      const ownBadge = document.createElement('span');
-      ownBadge.className = 'badge badge--sample';
-      ownBadge.textContent = 'Your Post';
-      footer.appendChild(ownBadge);
-    } else if (
-      currentSessionForAvailableFood &&
-      currentSessionForAvailableFood.organisation &&
-      getDashboardRoleKind(currentSessionForAvailableFood.organisation.type) === 'donor'
-    ) {
-      const donorNote = document.createElement('span');
-      donorNote.className = 'badge badge--green';
-      donorNote.textContent = 'Donor View Only';
-      footer.appendChild(donorNote);
-    } else {
-      const reqBtn = document.createElement('button');
-      reqBtn.type = 'button';
-      reqBtn.className = 'btn btn-primary btn-sm';
-      reqBtn.textContent = item.food_category === 'biogas' ? 'Request Waste' : 'Request Food';
-      reqBtn.addEventListener('click', () => openRequestFoodModal(item));
-      footer.appendChild(reqBtn);
-    }
-
-    body.appendChild(catBadge);
-    body.appendChild(title);
-    body.appendChild(meta);
-    body.appendChild(footer);
-    card.appendChild(body);
-    grid.appendChild(card);
+    grid.appendChild(buildFoodDonationCard(item, { ownOrgId, isDonorRole }));
   });
 }
 
@@ -1679,20 +1736,40 @@ async function openLiveDonationDetails(donationId) {
   openModal('foodDetailsModal');
 
   const res = await apiRequest(`/api/food/donations/${donationId}`, { auth: true });
+  if (handleUnauthorizedApiResponse(res)) return;
   if (!res.ok || !res.data || !res.data.donation) {
-    bodyEl.textContent = 'Could not load this donation.';
+    bodyEl.textContent = (res.data && res.data.error) || 'Could not load this donation.';
     return;
   }
 
   const d = res.data.donation;
   bodyEl.textContent = '';
 
+  const imgSrc = resolveApiImageUrl(d.image_url, d.id);
+  if (imgSrc) {
+    const imgWrap = document.createElement('div');
+    imgWrap.style.marginBottom = '8px';
+    const img = document.createElement('img');
+    img.src = imgSrc;
+    img.alt = `${d.food_name} photo`;
+    img.style.width = '100%';
+    img.style.maxHeight = '220px';
+    img.style.objectFit = 'cover';
+    img.style.borderRadius = '10px';
+    img.addEventListener('error', () => {
+      imgWrap.hidden = true;
+    });
+    imgWrap.appendChild(img);
+    bodyEl.appendChild(imgWrap);
+  }
+
   const rows = [
     ['Food Name', d.food_name],
     ['Group', FOOD_CATEGORY_LABELS[d.food_category] || d.food_category],
+    ['Posted By', d.organisation_name ? `${d.organisation_name} (#${d.organisation_id})` : `Group #${d.organisation_id}`],
     ['Amount Available', `${d.quantity} kg`],
     ['Cooked / Packed At', formatReadableDateTime(d.preparation_time)],
-    ['Good Until', formatReadableDateTime(d.expiry_time)],
+    ['Good Until', `${formatReadableDateTime(d.expiry_time)}${isDonationPastExpiry(d.expiry_time) ? ' (Expired / Past Good-Until Time)' : ''}`],
     ['Pickup Address', d.pickup_location],
     ['Notes', d.description || 'No extra notes provided.'],
     ['Status', d.status]
@@ -1745,6 +1822,8 @@ async function loadLiveAvailableFoodAndMap() {
     apiRequest('/api/food/donations', { auth: true }),
     apiRequest('/api/organisation/locations', { auth: true })
   ]);
+
+  if (handleUnauthorizedApiResponse(donationsRes) || handleUnauthorizedApiResponse(locationsRes)) return;
 
   if (donationsRes.ok && donationsRes.data) {
     liveDonationsCache = donationsRes.data.donations || [];
@@ -1865,6 +1944,8 @@ if (requestFoodForm) {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Send Request';
 
+    if (handleUnauthorizedApiResponse(res)) return;
+
     if (!res.ok || !res.data) {
       statusEl.className = 'form-status form-status--error';
       statusEl.textContent = (res.data && res.data.error) ? res.data.error : 'Could not send your food request.';
@@ -1872,25 +1953,16 @@ if (requestFoodForm) {
       return;
     }
 
-    const matched = liveDonationsCache.find((d) => d.id === donationId) || dashBrowseDonationsCache.find((d) => d.id === donationId);
-    const activeSession = currentDashboardSession || currentSessionForAvailableFood || getStoredSession();
-    const activeOrgId = activeSession && activeSession.organisation ? activeSession.organisation.id : null;
-    saveBrowserSentRequest({
-      request_id: res.data.request_id,
-      donation_id: donationId,
-      organisation_id: activeOrgId,
-      food_name: matched ? matched.food_name : `Item #${donationId}`,
-      requested_quantity: res.data.requested_quantity,
-      status: res.data.status || 'pending'
-    });
-
     statusEl.className = 'form-status form-status--success';
     statusEl.textContent = `Request #${res.data.request_id} sent! You can track and update pickup status in your Dashboard.`;
     statusEl.hidden = false;
 
     if (getCurrentPageFilename() === 'dashboard.html') {
-      renderOutgoingBrowserRequests();
+      loadOutgoingRequests();
+      loadDashboardBrowseDonations();
       loadDashboardStats();
+    } else if (getCurrentPageFilename() === 'available-food.html') {
+      loadLiveAvailableFoodAndMap();
     }
   });
 }
@@ -1937,6 +2009,7 @@ if (nearbySearchForm) {
     }
 
     const res = await apiRequest(`/api/food/nearby?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&radius=${encodeURIComponent(radius)}`, { auth: true });
+    if (handleUnauthorizedApiResponse(res)) return;
     if (!res.ok || !res.data) {
       statusEl.className = 'form-status form-status--error';
       statusEl.textContent = (res.data && res.data.error) ? res.data.error : 'Could not search nearby food.';
@@ -1948,6 +2021,7 @@ if (nearbySearchForm) {
       ? currentSessionForAvailableFood.organisation
       : null;
     const allowedCats = org ? getAllowedFoodCategoriesForOrg(org.type) : ['human', 'dog', 'cat', 'other_animal', 'biogas'];
+    const isDonorRole = org ? getDashboardRoleKind(org.type) === 'donor' : false;
     const items = (res.data.donations || []).filter((n) => allowedCats.includes(n.food_category));
     resultsEl.textContent = '';
     if (!items.length) {
@@ -1962,16 +2036,36 @@ if (nearbySearchForm) {
     statusEl.hidden = false;
 
     items.forEach((n) => {
+      const itemId = n.id || n.donation_id;
       const row = document.createElement('div');
       row.className = 'message-item';
-      row.innerHTML = '';
       const strong = document.createElement('strong');
       strong.textContent = `${n.food_name} (${n.distance_km} km away)`;
       const info = document.createElement('span');
       info.className = 'form-help';
-      info.textContent = `${FOOD_CATEGORY_LABELS[n.food_category] || n.food_category} • ${n.quantity} kg • ${n.pickup_location}`;
+      info.textContent = `${FOOD_CATEGORY_LABELS[n.food_category] || n.food_category} • ${n.quantity} kg • ${n.pickup_location}${n.organisation_name ? ` • ${n.organisation_name}` : ''}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'table-actions';
+      const detailsBtn = document.createElement('button');
+      detailsBtn.type = 'button';
+      detailsBtn.className = 'btn btn-outline btn-sm';
+      detailsBtn.textContent = 'See Details';
+      detailsBtn.addEventListener('click', () => openLiveDonationDetails(itemId));
+      actions.appendChild(detailsBtn);
+
+      if (!isDonorRole && (!org || n.organisation_id !== org.id)) {
+        const reqBtn = document.createElement('button');
+        reqBtn.type = 'button';
+        reqBtn.className = 'btn btn-primary btn-sm';
+        reqBtn.textContent = n.food_category === 'biogas' ? 'Request Waste' : 'Request Food';
+        reqBtn.addEventListener('click', () => openRequestFoodModal(Object.assign({}, n, { id: itemId })));
+        actions.appendChild(reqBtn);
+      }
+
       row.appendChild(strong);
       row.appendChild(info);
+      row.appendChild(actions);
       resultsEl.appendChild(row);
     });
 
@@ -1984,26 +2078,41 @@ if (nearbySearchForm) {
 // =========================================================
 let currentDashboardSession = null;
 let dashBrowseDonationsCache = [];
+let currentEditDonationImageUrl = null;
+
+function activateDashboardTab(target) {
+  const tabs = document.querySelectorAll('[data-dash-tab]');
+  const panels = document.querySelectorAll('[data-dash-panel]');
+  const hasTarget = Array.from(tabs).some((t) => t.getAttribute('data-dash-tab') === target);
+  if (!hasTarget) return;
+
+  tabs.forEach((t) => {
+    const active = t.getAttribute('data-dash-tab') === target;
+    t.classList.toggle('is-active', active);
+    t.setAttribute('aria-selected', String(active));
+  });
+  panels.forEach((p) => {
+    p.hidden = p.getAttribute('data-dash-panel') !== target;
+  });
+  if (target === 'profile' && leafletMapRegistry.orgLocationsMap) {
+    window.setTimeout(() => leafletMapRegistry.orgLocationsMap.invalidateSize(), 100);
+  }
+}
 
 function initDashboardTabs() {
   const tabs = document.querySelectorAll('[data-dash-tab]');
-  const panels = document.querySelectorAll('[data-dash-panel]');
   tabs.forEach((tab) => {
+    if (tab.dataset.bound === 'true') return;
+    tab.dataset.bound = 'true';
     tab.addEventListener('click', () => {
-      const target = tab.getAttribute('data-dash-tab');
-      tabs.forEach((t) => {
-        const active = t.getAttribute('data-dash-tab') === target;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      panels.forEach((p) => {
-        p.hidden = p.getAttribute('data-dash-panel') !== target;
-      });
-      if (target === 'profile' && leafletMapRegistry.orgLocationsMap) {
-        window.setTimeout(() => leafletMapRegistry.orgLocationsMap.invalidateSize(), 100);
-      }
+      activateDashboardTab(tab.getAttribute('data-dash-tab'));
     });
   });
+
+  const urlTab = new URLSearchParams(window.location.search).get('tab');
+  if (urlTab) {
+    activateDashboardTab(urlTab);
+  }
 }
 
 function renderStatCards(items) {
@@ -2033,6 +2142,7 @@ async function loadDashboardStats() {
   const roleKind = getDashboardRoleKind(org.type);
 
   const res = await apiRequest('/api/dashboard', { auth: true });
+  if (handleUnauthorizedApiResponse(res)) return;
   const s = (res.ok && res.data && res.data.statistics) ? res.data.statistics : null;
 
   if (roleKind === 'donor') {
@@ -2046,25 +2156,21 @@ async function loadDashboardStats() {
     return;
   }
 
-  // Non-donor roles (NGO, Animal Shelter, Biogas Plant) see 4 essential role counts
-  const [availRes, reqsRes] = await Promise.all([
-    apiRequest('/api/food/donations', { auth: true }),
-    apiRequest('/api/requirements')
-  ]);
+  // Non-donor roles (NGO, Animal Shelter, Biogas Plant) see 4 essential role counts from backend DB
+  const availRes = await apiRequest('/api/food/donations', { auth: true });
+  if (handleUnauthorizedApiResponse(availRes)) return;
 
   const allowedFoodCats = getAllowedFoodCategoriesForOrg(org.type);
-  const allowedReqCats = getAllowedRequirementCategoriesForOrg(org.type);
   const allAvail = (availRes.ok && availRes.data) ? (availRes.data.donations || []) : [];
   const relevantAvailCount = allAvail.filter((d) => d.organisation_id !== org.id && allowedFoodCats.includes(d.food_category)).length;
-  const allReqs = (reqsRes.ok && reqsRes.data) ? (reqsRes.data.requirements || []) : [];
-  const ownOpenReqs = allReqs.filter((r) => org.name && r.organisation_name === org.name && allowedReqCats.includes(r.category)).length;
-  const browserSentCount = getBrowserSentRequests(org.id).length;
+  const sentCount = s && typeof s.total_requests_sent === 'number' ? s.total_requests_sent : 0;
   const completedCount = s ? s.completed_requests_sent : 0;
+  const ownOpenReqs = s && typeof s.open_requirements === 'number' ? s.open_requirements : 0;
 
   if (roleKind === 'ngo') {
     renderStatCards([
       { value: relevantAvailCount, label: 'Human Food Posts' },
-      { value: browserSentCount, label: 'Requests Sent (Browser)' },
+      { value: sentCount, label: 'Requests Sent' },
       { value: completedCount, label: 'Completed Pickups' },
       { value: ownOpenReqs, label: 'Your Food Needs' }
     ]);
@@ -2074,14 +2180,14 @@ async function loadDashboardStats() {
       : 'Animal Food Posts';
     renderStatCards([
       { value: relevantAvailCount, label: shelterLabel },
-      { value: browserSentCount, label: 'Requests Sent (Browser)' },
+      { value: sentCount, label: 'Requests Sent' },
       { value: completedCount, label: 'Completed Pickups' },
       { value: ownOpenReqs, label: 'Shelter Needs' }
     ]);
   } else {
     renderStatCards([
       { value: relevantAvailCount, label: 'Organic Waste Posts' },
-      { value: browserSentCount, label: 'Requests Sent (Browser)' },
+      { value: sentCount, label: 'Requests Sent' },
       { value: completedCount, label: 'Completed Pickups' },
       { value: ownOpenReqs, label: 'Material Needs' }
     ]);
@@ -2118,6 +2224,7 @@ function configureRoleDashboardUI(roleKind, org) {
   const reqListHeading = document.getElementById('requirementsListHeading');
   const reqListSubheading = document.getElementById('requirementsListSubheading');
   const createReqPanel = document.getElementById('createRequirementPanel');
+  const donorSentOffersPanel = document.getElementById('donorSentOffersPanel');
   const createReqHeading = document.getElementById('createRequirementHeading');
   const createReqSub = document.getElementById('createRequirementSubheading');
   const reqCategorySelect = document.getElementById('reqCategory');
@@ -2136,6 +2243,7 @@ function configureRoleDashboardUI(roleKind, org) {
     if (recOutPanel) recOutPanel.hidden = true;
 
     if (createReqPanel) createReqPanel.hidden = true;
+    if (donorSentOffersPanel) donorSentOffersPanel.hidden = false;
     if (reqSplit) reqSplit.style.gridTemplateColumns = '1fr';
     if (reqListHeading) reqListHeading.textContent = 'Open Food Needs';
     if (reqListSubheading) reqListSubheading.textContent = 'Offer extra food to NGOs and shelters.';
@@ -2148,6 +2256,7 @@ function configureRoleDashboardUI(roleKind, org) {
   if (recBrowsePanel) recBrowsePanel.hidden = false;
   if (recOutPanel) recOutPanel.hidden = false;
   if (createReqPanel) createReqPanel.hidden = false;
+  if (donorSentOffersPanel) donorSentOffersPanel.hidden = true;
   if (reqSplit) reqSplit.style.gridTemplateColumns = '';
 
   const allowedFoodCats = getAllowedFoodCategoriesForOrg(org.type);
@@ -2258,7 +2367,6 @@ function renderDashboardBrowseDonations() {
   if (!grid || !currentDashboardSession) return;
 
   const org = currentDashboardSession.organisation || {};
-  const roleKind = getDashboardRoleKind(org.type);
   const allowedCats = getAllowedFoodCategoriesForOrg(org.type);
   const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
   const catVal = catSelect ? catSelect.value : allowedCats[0];
@@ -2271,7 +2379,7 @@ function renderDashboardBrowseDonations() {
       return false;
     }
 
-    const hay = `${item.food_name} ${item.pickup_location} ${item.description || ''}`.toLowerCase();
+    const hay = `${item.food_name} ${item.pickup_location} ${item.organisation_name || ''} ${item.description || ''}`.toLowerCase();
     return !query || hay.includes(query);
   });
 
@@ -2283,70 +2391,7 @@ function renderDashboardBrowseDonations() {
   if (emptyEl) emptyEl.hidden = true;
 
   filtered.forEach((item) => {
-    const card = document.createElement('article');
-    card.className = 'food-card';
-
-    const sessionImg = getSessionDonationImage(item.id);
-    if (sessionImg) {
-      const media = document.createElement('div');
-      media.className = 'food-card__media';
-      const img = document.createElement('img');
-      img.src = sessionImg;
-      img.alt = `${item.food_name} photo`;
-      const tag = document.createElement('span');
-      tag.className = 'badge badge--green food-card__badge';
-      tag.textContent = 'Session Photo';
-      media.appendChild(img);
-      media.appendChild(tag);
-      card.appendChild(media);
-    }
-
-    const body = document.createElement('div');
-    body.className = 'food-card__body';
-
-    const catBadge = document.createElement('span');
-    catBadge.className = 'badge badge--green';
-    catBadge.textContent = FOOD_CATEGORY_LABELS[item.food_category] || item.food_category;
-
-    const title = document.createElement('h3');
-    title.className = 'food-card__title';
-    title.textContent = item.food_name;
-
-    const meta = document.createElement('div');
-    meta.className = 'food-card__meta';
-    [
-      `Amount: ${item.quantity} kg`,
-      `Pickup: ${item.pickup_location}`
-    ].forEach((txt) => {
-      const sp = document.createElement('span');
-      sp.textContent = txt;
-      meta.appendChild(sp);
-    });
-
-    const footer = document.createElement('div');
-    footer.className = 'food-card__footer';
-
-    const detailsBtn = document.createElement('button');
-    detailsBtn.type = 'button';
-    detailsBtn.className = 'btn btn-outline btn-sm';
-    detailsBtn.textContent = 'See Details';
-    detailsBtn.addEventListener('click', () => openLiveDonationDetails(item.id));
-
-    const reqBtn = document.createElement('button');
-    reqBtn.type = 'button';
-    reqBtn.className = 'btn btn-primary btn-sm';
-    reqBtn.textContent = roleKind === 'biogas' ? 'Request Waste' : 'Request Food';
-    reqBtn.addEventListener('click', () => openRequestFoodModal(item));
-
-    footer.appendChild(detailsBtn);
-    footer.appendChild(reqBtn);
-
-    body.appendChild(catBadge);
-    body.appendChild(title);
-    body.appendChild(meta);
-    body.appendChild(footer);
-    card.appendChild(body);
-    grid.appendChild(card);
+    grid.appendChild(buildFoodDonationCard(item, { ownOrgId: org.id, isDonorRole: false }));
   });
 }
 
@@ -2359,6 +2404,7 @@ async function loadDashboardBrowseDonations() {
   }
 
   const res = await apiRequest('/api/food/donations', { auth: true });
+  if (handleUnauthorizedApiResponse(res)) return;
   if (!res.ok || !res.data) {
     if (statusEl) {
       statusEl.className = 'form-status form-status--error';
@@ -2379,6 +2425,7 @@ async function loadMyDonations() {
   if (!tbody) return;
 
   const res = await apiRequest('/api/food/my-donations', { auth: true });
+  if (handleUnauthorizedApiResponse(res)) return;
   if (!res.ok || !res.data) {
     tbody.innerHTML = '<tr><td colspan="7">Could not load your donations.</td></tr>';
     return;
@@ -2396,7 +2443,7 @@ async function loadMyDonations() {
     const tr = document.createElement('tr');
     const cells = [
       `#${d.donation_id}`,
-      d.food_name,
+      d.image_url ? `${d.food_name} (Photo)` : d.food_name,
       FOOD_CATEGORY_LABELS[d.food_category] || d.food_category,
       `${d.quantity} kg`,
       d.pickup_location
@@ -2439,6 +2486,7 @@ async function loadMyDonations() {
           auth: true,
           body: { status: nextStatus }
         });
+        if (handleUnauthorizedApiResponse(upRes)) return;
         if (upRes.ok) {
           statusEl.className = 'form-status form-status--success';
           statusEl.textContent = `Donation #${d.donation_id} is now ${nextStatus}.`;
@@ -2465,11 +2513,13 @@ async function loadMyDonations() {
           method: 'DELETE',
           auth: true
         });
+        if (handleUnauthorizedApiResponse(delRes)) return;
         if (delRes.ok) {
           statusEl.className = 'form-status form-status--success';
           statusEl.textContent = `Donation #${d.donation_id} deleted.`;
           statusEl.hidden = false;
           loadMyDonations();
+          loadIncomingRequests();
           loadDashboardStats();
         } else {
           statusEl.className = 'form-status form-status--error';
@@ -2488,9 +2538,23 @@ async function loadMyDonations() {
 
 async function openEditDonationModal(donationId) {
   const statusEl = document.getElementById('editDonationStatus');
+  const mySt = document.getElementById('myDonationsStatus');
+  const photoInput = document.getElementById('editFoodPhoto');
+  const previewWrap = document.getElementById('editFoodPhotoPreview');
+  const previewImg = document.getElementById('editFoodPhotoPreviewImg');
   if (statusEl) statusEl.hidden = true;
+  if (photoInput) photoInput.value = '';
+
   const res = await apiRequest(`/api/food/donations/${donationId}`, { auth: true });
-  if (!res.ok || !res.data || !res.data.donation) return;
+  if (handleUnauthorizedApiResponse(res)) return;
+  if (!res.ok || !res.data || !res.data.donation) {
+    if (mySt) {
+      mySt.className = 'form-status form-status--error';
+      mySt.textContent = (res.data && res.data.error) || 'Could not load this donation for editing.';
+      mySt.hidden = false;
+    }
+    return;
+  }
   const d = res.data.donation;
   document.getElementById('editDonationId').value = d.id;
   document.getElementById('editFoodName').value = d.food_name;
@@ -2498,6 +2562,18 @@ async function openEditDonationModal(donationId) {
   document.getElementById('editFoodQuantity').value = d.quantity;
   document.getElementById('editFoodLocation').value = d.pickup_location;
   document.getElementById('editFoodDescription').value = d.description || '';
+  currentEditDonationImageUrl = d.image_url || null;
+
+  const fullPreview = resolveApiImageUrl(d.image_url, d.id);
+  if (previewWrap && previewImg) {
+    if (fullPreview) {
+      previewImg.src = fullPreview;
+      previewWrap.hidden = false;
+    } else {
+      previewImg.removeAttribute('src');
+      previewWrap.hidden = true;
+    }
+  }
   openModal('editDonationModal');
 }
 
@@ -2507,6 +2583,7 @@ async function loadIncomingRequests() {
   if (!tbody) return;
 
   const res = await apiRequest('/api/donation-requests', { auth: true });
+  if (handleUnauthorizedApiResponse(res)) return;
   if (!res.ok || !res.data) {
     tbody.innerHTML = '<tr><td colspan="7">Could not load incoming requests.</td></tr>';
     return;
@@ -2522,10 +2599,11 @@ async function loadIncomingRequests() {
 
   list.forEach((r) => {
     const tr = document.createElement('tr');
+    const orgIdLabel = r.requester_organisation_id ? ` #${r.requester_organisation_id}` : '';
     [
       `#${r.request_id}`,
       r.food_name,
-      `${r.requester_organisation} (${getOrganisationTypeLabel(r.requester_type)})`,
+      `${r.requester_organisation} (${getOrganisationTypeLabel(r.requester_type)}${orgIdLabel})`,
       `${r.requested_quantity} kg`,
       r.message || '—'
     ].forEach((val) => {
@@ -2556,6 +2634,7 @@ async function loadIncomingRequests() {
             auth: true,
             body: { decision }
           });
+          if (handleUnauthorizedApiResponse(decRes)) return;
           if (decRes.ok) {
             statusEl.className = 'form-status form-status--success';
             statusEl.textContent = `Request #${r.request_id} ${decision}.`;
@@ -2580,25 +2659,38 @@ async function loadIncomingRequests() {
   });
 }
 
-function renderOutgoingBrowserRequests() {
+async function loadOutgoingRequests() {
   const tbody = document.getElementById('outgoingRequestsBody');
   const statusEl = document.getElementById('outgoingRequestsStatus');
   if (!tbody) return;
 
-  const orgId = currentDashboardSession && currentDashboardSession.organisation
-    ? currentDashboardSession.organisation.id
-    : null;
-  const list = getBrowserSentRequests(orgId);
+  const res = await apiRequest('/api/donation-requests/sent', { auth: true });
+  if (handleUnauthorizedApiResponse(res)) return;
+  if (!res.ok || !res.data) {
+    tbody.innerHTML = '<tr><td colspan="6">Could not load your sent requests.</td></tr>';
+    return;
+  }
+
+  const list = res.data.requests || [];
   tbody.textContent = '';
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="5">No requests sent from this browser for this group yet.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6">You have not sent any food requests yet.</td></tr>';
     return;
   }
 
   list.forEach((r) => {
     const tr = document.createElement('tr');
-    [`#${r.request_id}`, r.food_name, `${r.requested_quantity} kg`].forEach((val) => {
+    const donorLabel = r.donor_organisation
+      ? `${r.donor_organisation}${r.donor_organisation_id ? ` (#${r.donor_organisation_id})` : ''}`
+      : '—';
+
+    [
+      `#${r.request_id}`,
+      r.food_name,
+      donorLabel,
+      `${r.requested_quantity} kg`
+    ].forEach((val) => {
       const td = document.createElement('td');
       td.textContent = val;
       tr.appendChild(td);
@@ -2612,38 +2704,80 @@ function renderOutgoingBrowserRequests() {
     tr.appendChild(stTd);
 
     const actTd = document.createElement('td');
-    const wrap = document.createElement('div');
-    wrap.className = 'table-actions';
-    ['collected', 'completed'].forEach((nextState) => {
+    if (r.status === 'accepted' || r.status === 'collected') {
+      const nextState = r.status === 'accepted' ? 'collected' : 'completed';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn btn-outline btn-sm';
       btn.textContent = nextState === 'collected' ? 'Mark Collected' : 'Mark Completed';
       btn.addEventListener('click', async () => {
-        const res = await apiRequest(`/api/donation-requests/${r.request_id}/status`, {
+        const upRes = await apiRequest(`/api/donation-requests/${r.request_id}/status`, {
           method: 'PUT',
           auth: true,
           body: { status: nextState }
         });
-        if (res.ok) {
-          r.status = res.data.status;
-          saveBrowserSentRequest(r);
+        if (handleUnauthorizedApiResponse(upRes)) return;
+        if (upRes.ok) {
           statusEl.className = 'form-status form-status--success';
-          statusEl.textContent = `Request #${r.request_id} marked as ${res.data.status}!`;
+          statusEl.textContent = `Request #${r.request_id} marked as ${upRes.data.status}!`;
           statusEl.hidden = false;
-          renderOutgoingBrowserRequests();
+          loadOutgoingRequests();
           loadDashboardStats();
         } else {
           statusEl.className = 'form-status form-status--error';
-          statusEl.textContent = (res.data && res.data.error) || 'Cannot update status yet (the donor must accept it first).';
+          statusEl.textContent = (upRes.data && upRes.data.error) || 'Could not update request status.';
           statusEl.hidden = false;
         }
       });
-      wrap.appendChild(btn);
-    });
-    actTd.appendChild(wrap);
+      actTd.appendChild(btn);
+    } else if (r.status === 'pending') {
+      actTd.textContent = 'Waiting for donor';
+    } else if (r.status === 'rejected') {
+      actTd.textContent = 'Rejected';
+    } else {
+      actTd.textContent = 'Done';
+    }
     tr.appendChild(actTd);
     tbody.appendChild(tr);
+  });
+}
+
+function renderDonorSentOffers(sentResponses) {
+  const listEl = document.getElementById('donorSentOffersList');
+  if (!listEl) return;
+
+  listEl.textContent = '';
+  if (!sentResponses.length) {
+    listEl.innerHTML = '<p class="form-help">You have not offered food for any group needs yet.</p>';
+    return;
+  }
+
+  sentResponses.forEach((resp) => {
+    const card = document.createElement('div');
+    card.className = 'message-item';
+
+    const top = document.createElement('div');
+    top.className = 'message-item__head';
+    const title = document.createElement('strong');
+    title.textContent = `${resp.requirement_title} — Offered ${resp.offered_quantity} ${resp.unit}`;
+    const pill = document.createElement('span');
+    pill.className = `status-pill status-pill--${resp.status}`;
+    pill.textContent = resp.status;
+    top.appendChild(title);
+    top.appendChild(pill);
+
+    const meta = document.createElement('span');
+    meta.className = 'form-help';
+    meta.textContent = `Requested by: ${resp.target_organisation} (#${resp.target_organisation_id}) • ${FOOD_CATEGORY_LABELS[resp.requirement_category] || resp.requirement_category}`;
+
+    const msg = document.createElement('p');
+    msg.style.margin = '0';
+    msg.textContent = resp.message;
+
+    card.appendChild(top);
+    card.appendChild(meta);
+    card.appendChild(msg);
+    listEl.appendChild(card);
   });
 }
 
@@ -2651,25 +2785,43 @@ async function loadDashboardRequirements() {
   const container = document.getElementById('requirementsListContainer');
   if (!container) return;
 
-  const res = await apiRequest('/api/requirements');
-  if (!res.ok || !res.data) {
-    container.innerHTML = '<p class="form-help">Could not load food needs.</p>';
-    return;
-  }
-
   const org = currentDashboardSession && currentDashboardSession.organisation
     ? currentDashboardSession.organisation
     : {};
-  const ownOrgName = org.name || '';
   const roleKind = getDashboardRoleKind(org.type);
   const allowedReqCats = getAllowedRequirementCategoriesForOrg(org.type);
 
-  const rawList = res.data.requirements || [];
+  let rawList = [];
+  let sentResponses = [];
+
+  if (roleKind === 'donor') {
+    const [reqRes, sentRespRes] = await Promise.all([
+      apiRequest('/api/requirements'),
+      apiRequest('/api/requirements/responses/sent', { auth: true })
+    ]);
+    if (handleUnauthorizedApiResponse(sentRespRes)) return;
+    if (!reqRes.ok || !reqRes.data) {
+      container.innerHTML = '<p class="form-help">Could not load food needs.</p>';
+      return;
+    }
+    rawList = reqRes.data.requirements || [];
+    sentResponses = (sentRespRes.ok && sentRespRes.data) ? (sentRespRes.data.responses || []) : [];
+    renderDonorSentOffers(sentResponses);
+  } else {
+    const myReqRes = await apiRequest('/api/requirements/my', { auth: true });
+    if (handleUnauthorizedApiResponse(myReqRes)) return;
+    if (!myReqRes.ok || !myReqRes.data) {
+      container.innerHTML = '<p class="form-help">Could not load food needs.</p>';
+      return;
+    }
+    rawList = myReqRes.data.requirements || [];
+  }
+
   const list = rawList.filter((req) => {
     if (roleKind === 'donor') {
-      return !ownOrgName || req.organisation_name !== ownOrgName;
+      return !org.id || req.organisation_id !== org.id;
     }
-    return ownOrgName && req.organisation_name === ownOrgName && allowedReqCats.includes(req.category);
+    return allowedReqCats.includes(req.category);
   });
 
   container.textContent = '';
@@ -2680,6 +2832,13 @@ async function loadDashboardRequirements() {
     return;
   }
 
+  const offeredStatusByReqId = {};
+  sentResponses.forEach((resp) => {
+    if (!offeredStatusByReqId[resp.requirement_id]) {
+      offeredStatusByReqId[resp.requirement_id] = resp.status;
+    }
+  });
+
   list.forEach((req) => {
     const item = document.createElement('article');
     item.className = 'message-item';
@@ -2688,17 +2847,31 @@ async function loadDashboardRequirements() {
     head.className = 'message-item__head';
     const title = document.createElement('strong');
     title.textContent = req.title;
-    const badge = document.createElement('span');
-    badge.className = 'badge badge--green';
-    badge.textContent = `${req.quantity} ${req.unit}`;
+    const badgeWrap = document.createElement('div');
+    badgeWrap.style.display = 'flex';
+    badgeWrap.style.gap = '6px';
+    badgeWrap.style.flexWrap = 'wrap';
+
+    const qtyBadge = document.createElement('span');
+    qtyBadge.className = 'badge badge--green';
+    qtyBadge.textContent = `${req.quantity} ${req.unit}`;
+    badgeWrap.appendChild(qtyBadge);
+
+    if (req.status && req.status !== 'open') {
+      const stPill = document.createElement('span');
+      stPill.className = `status-pill status-pill--${req.status}`;
+      stPill.textContent = req.status;
+      badgeWrap.appendChild(stPill);
+    }
+
     head.appendChild(title);
-    head.appendChild(badge);
+    head.appendChild(badgeWrap);
 
     const meta = document.createElement('span');
     meta.className = 'form-help';
     meta.textContent = roleKind === 'donor'
-      ? `${req.organisation_name} (${getOrganisationTypeLabel(req.organisation_type)}) • ${FOOD_CATEGORY_LABELS[req.category] || req.category} • ${req.location}`
-      : `${FOOD_CATEGORY_LABELS[req.category] || req.category} • ${req.location}`;
+      ? `${req.organisation_name} (#${req.organisation_id} • ${getOrganisationTypeLabel(req.organisation_type)}) • ${FOOD_CATEGORY_LABELS[req.category] || req.category} • ${req.location}`
+      : `${FOOD_CATEGORY_LABELS[req.category] || req.category} • ${req.location}${typeof req.total_offers === 'number' ? ` • ${req.total_offers} offer(s)` : ''}`;
 
     const desc = document.createElement('p');
     desc.style.margin = '0';
@@ -2712,16 +2885,24 @@ async function loadDashboardRequirements() {
       const viewBtn = document.createElement('button');
       viewBtn.type = 'button';
       viewBtn.className = 'btn btn-outline btn-sm';
-      viewBtn.textContent = 'View Offers';
+      viewBtn.textContent = req.pending_offers ? `View Offers (${req.pending_offers} pending)` : 'View Offers';
       viewBtn.addEventListener('click', () => openViewRequirementResponsesModal(req));
       actions.appendChild(viewBtn);
     } else {
-      const offerBtn = document.createElement('button');
-      offerBtn.type = 'button';
-      offerBtn.className = 'btn btn-primary btn-sm';
-      offerBtn.textContent = req.category === 'biogas' ? 'Offer Waste' : 'Offer Food';
-      offerBtn.addEventListener('click', () => openRespondRequirementModal(req));
-      actions.appendChild(offerBtn);
+      const existingOfferStatus = offeredStatusByReqId[req.requirement_id];
+      if (existingOfferStatus === 'pending') {
+        const offeredPill = document.createElement('span');
+        offeredPill.className = 'status-pill status-pill--pending';
+        offeredPill.textContent = 'Offer Sent (Pending)';
+        actions.appendChild(offeredPill);
+      } else {
+        const offerBtn = document.createElement('button');
+        offerBtn.type = 'button';
+        offerBtn.className = 'btn btn-primary btn-sm';
+        offerBtn.textContent = req.category === 'biogas' ? 'Offer Waste' : 'Offer Food';
+        offerBtn.addEventListener('click', () => openRespondRequirementModal(req));
+        actions.appendChild(offerBtn);
+      }
     }
 
     item.appendChild(head);
@@ -2824,6 +3005,7 @@ async function loadMessages() {
     apiRequest('/api/messages/received', { auth: true }),
     apiRequest('/api/messages/sent', { auth: true })
   ]);
+  if (handleUnauthorizedApiResponse(recRes) || handleUnauthorizedApiResponse(sentRes)) return;
 
   receivedEl.textContent = '';
   const recMsgs = (recRes.ok && recRes.data) ? (recRes.data.messages || []) : [];
@@ -2845,7 +3027,7 @@ async function loadMessages() {
 
       const from = document.createElement('span');
       from.className = 'form-help';
-      from.textContent = `From: ${m.sender}`;
+      from.textContent = m.sender_id ? `From: ${m.sender} (#${m.sender_id})` : `From: ${m.sender}`;
 
       const body = document.createElement('p');
       body.style.margin = '0';
@@ -2874,12 +3056,17 @@ async function loadMessages() {
         repBtn.className = 'btn btn-primary btn-sm';
         repBtn.textContent = 'Reply';
         repBtn.addEventListener('click', async () => {
-          if (!repInput.value.trim()) return;
+          if (!repInput.value.trim()) {
+            showPhaseNotice('Please write a reply message first.');
+            repInput.focus();
+            return;
+          }
           const rRes = await apiRequest(`/api/messages/${m.message_id}/reply`, {
             method: 'PUT',
             auth: true,
             body: { reply: repInput.value.trim() }
           });
+          if (handleUnauthorizedApiResponse(rRes)) return;
           if (rRes.ok) {
             loadMessages();
           } else {
@@ -2915,7 +3102,7 @@ async function loadMessages() {
 
       const to = document.createElement('span');
       to.className = 'form-help';
-      to.textContent = `To: ${m.receiver}`;
+      to.textContent = m.receiver_id ? `To: ${m.receiver} (#${m.receiver_id})` : `To: ${m.receiver}`;
 
       const body = document.createElement('p');
       body.style.margin = '0';
@@ -2937,12 +3124,23 @@ async function loadMessages() {
 }
 
 async function loadProfileAndLocations() {
-  const [profRes, locRes, allLocsRes] = await Promise.all([
+  const [profRes, locRes, allLocsRes, dirRes] = await Promise.all([
     apiRequest('/api/organisation/profile', { auth: true }),
     apiRequest('/api/organisation/location', { auth: true }),
-    apiRequest('/api/organisation/locations', { auth: true })
+    apiRequest('/api/organisation/locations', { auth: true }),
+    apiRequest('/api/organisation/directory', { auth: true })
   ]);
 
+  if (
+    handleUnauthorizedApiResponse(profRes) ||
+    handleUnauthorizedApiResponse(locRes) ||
+    handleUnauthorizedApiResponse(allLocsRes) ||
+    handleUnauthorizedApiResponse(dirRes)
+  ) {
+    return;
+  }
+
+  const profStatus = document.getElementById('orgProfileStatus');
   if (profRes.ok && profRes.data && profRes.data.organisation) {
     const o = profRes.data.organisation;
     document.getElementById('profOrgName').value = o.name || '';
@@ -2961,6 +3159,10 @@ async function loadProfileAndLocations() {
     document.getElementById('profCity').value = o.city || '';
     document.getElementById('profAddress').value = o.address || '';
     document.getElementById('profDescription').value = o.description || '';
+  } else if (profStatus) {
+    profStatus.className = 'form-status form-status--error';
+    profStatus.textContent = (profRes.data && profRes.data.error) || 'Could not load your group profile.';
+    profStatus.hidden = false;
   }
 
   if (locRes.ok && locRes.data) {
@@ -2968,7 +3170,10 @@ async function loadProfileAndLocations() {
     if (locRes.data.longitude != null) document.getElementById('locLongitude').value = locRes.data.longitude;
   }
 
-  const allOrgs = (allLocsRes.ok && allLocsRes.data) ? (allLocsRes.data.organisations || []) : [];
+  const allLocOrgs = (allLocsRes.ok && allLocsRes.data) ? (allLocsRes.data.organisations || []) : [];
+  const directoryOrgs = (dirRes.ok && dirRes.data && dirRes.data.organisations)
+    ? dirRes.data.organisations
+    : allLocOrgs;
   const selectEl = document.getElementById('msgReceiverSelect');
   const ownOrgId = currentDashboardSession && currentDashboardSession.organisation
     ? currentDashboardSession.organisation.id
@@ -2976,7 +3181,7 @@ async function loadProfileAndLocations() {
 
   if (selectEl) {
     selectEl.innerHTML = '<option value="">Choose a group...</option>';
-    allOrgs.forEach((o) => {
+    directoryOrgs.forEach((o) => {
       if (o.organisation_id === ownOrgId) return;
       const opt = document.createElement('option');
       opt.value = o.organisation_id;
@@ -2985,7 +3190,7 @@ async function loadProfileAndLocations() {
     });
   }
 
-  renderLeafletLocationsMap('orgLocationsMap', 'orgLocationsMapNote', allOrgs);
+  renderLeafletLocationsMap('orgLocationsMap', 'orgLocationsMapNote', allLocOrgs);
 }
 
 async function initDashboardPage(session) {
@@ -3006,8 +3211,7 @@ async function initDashboardPage(session) {
   if (roleKind === 'donor') {
     tasks.push(loadMyDonations(), loadIncomingRequests());
   } else {
-    renderOutgoingBrowserRequests();
-    tasks.push(loadDashboardBrowseDonations());
+    tasks.push(loadOutgoingRequests(), loadDashboardBrowseDonations());
   }
 
   await Promise.all(tasks);
@@ -3028,11 +3232,30 @@ if (refreshDonationsBtn) refreshDonationsBtn.addEventListener('click', () => { l
 const refreshRequestsBtn = document.getElementById('refreshRequestsBtn');
 if (refreshRequestsBtn) refreshRequestsBtn.addEventListener('click', () => { loadIncomingRequests(); loadDashboardStats(); });
 
+const refreshOutgoingRequestsBtn = document.getElementById('refreshOutgoingRequestsBtn');
+if (refreshOutgoingRequestsBtn) refreshOutgoingRequestsBtn.addEventListener('click', () => { loadOutgoingRequests(); loadDashboardStats(); });
+
 const refreshRequirementsBtn = document.getElementById('refreshRequirementsBtn');
 if (refreshRequirementsBtn) refreshRequirementsBtn.addEventListener('click', loadDashboardRequirements);
 
 const refreshMessagesBtn = document.getElementById('refreshMessagesBtn');
 if (refreshMessagesBtn) refreshMessagesBtn.addEventListener('click', loadMessages);
+
+const editFoodPhoto = document.getElementById('editFoodPhoto');
+if (editFoodPhoto) {
+  editFoodPhoto.addEventListener('change', () => {
+    const file = editFoodPhoto.files && editFoodPhoto.files[0];
+    const previewWrap = document.getElementById('editFoodPhotoPreview');
+    const previewImg = document.getElementById('editFoodPhotoPreviewImg');
+    if (!file || !previewWrap || !previewImg) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      previewImg.src = e.target.result;
+      previewWrap.hidden = false;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 const editDonationForm = document.getElementById('editDonationForm');
 if (editDonationForm) {
@@ -3042,28 +3265,47 @@ if (editDonationForm) {
     const statusEl = document.getElementById('editDonationStatus');
     const saveBtn = document.getElementById('saveEditDonationBtn');
     const qty = Number(document.getElementById('editFoodQuantity').value);
+    const foodName = document.getElementById('editFoodName').value.trim();
+    const location = document.getElementById('editFoodLocation').value.trim();
 
-    if (!qty || qty <= 0) {
+    if (!foodName || !location || !qty || qty <= 0) {
       statusEl.className = 'form-status form-status--error';
-      statusEl.textContent = 'Amount must be greater than 0.';
+      statusEl.textContent = 'Please fill in food name, pickup address, and an amount greater than 0.';
       statusEl.hidden = false;
       return;
     }
 
     saveBtn.disabled = true;
+    let nextImageUrl = currentEditDonationImageUrl;
+    const newPhotoInput = document.getElementById('editFoodPhoto');
+    if (newPhotoInput && newPhotoInput.files && newPhotoInput.files[0]) {
+      const upRes = await uploadImageFileToServer(newPhotoInput.files[0], 'dashboard.html');
+      if (!upRes.ok) {
+        saveBtn.disabled = false;
+        statusEl.className = 'form-status form-status--error';
+        statusEl.textContent = upRes.error || 'Could not upload new photo.';
+        statusEl.hidden = false;
+        return;
+      }
+      nextImageUrl = upRes.imageUrl;
+      saveSessionDonationImage(id, upRes.fullUrl);
+    }
+
     const res = await apiRequest(`/api/food/donations/${id}`, {
       method: 'PUT',
       auth: true,
       body: {
-        food_name: document.getElementById('editFoodName').value.trim(),
+        food_name: foodName,
         food_category: document.getElementById('editFoodCategory').value,
         quantity: qty,
-        pickup_location: document.getElementById('editFoodLocation').value.trim(),
-        description: document.getElementById('editFoodDescription').value.trim()
+        pickup_location: location,
+        description: document.getElementById('editFoodDescription').value.trim(),
+        image_url: nextImageUrl
       }
     });
     saveBtn.disabled = false;
 
+    if (handleUnauthorizedApiResponse(res)) return;
     if (!res.ok) {
       statusEl.className = 'form-status form-status--error';
       statusEl.textContent = (res.data && res.data.error) || 'Could not update donation.';
@@ -3163,6 +3405,7 @@ if (respondReqForm) {
     statusEl.className = 'form-status form-status--success';
     statusEl.textContent = 'Your food offer was sent!';
     statusEl.hidden = false;
+    loadDashboardRequirements();
   });
 }
 
@@ -3333,6 +3576,13 @@ if (contactForm && contactFormStatus) {
     if (!name || !email || !message) {
       contactFormStatus.className = 'form-status form-status--error';
       contactFormStatus.textContent = 'Please write your name, email, and message.';
+      contactFormStatus.hidden = false;
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      contactFormStatus.className = 'form-status form-status--error';
+      contactFormStatus.textContent = 'Please enter a valid email address.';
       contactFormStatus.hidden = false;
       return;
     }

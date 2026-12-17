@@ -27,8 +27,8 @@ def send_message():
     data = request.get_json(silent=True) or {}
 
     receiver_id = data.get("receiver_id")
-    subject = data.get("subject")
-    message_text = data.get("message")
+    subject = str(data.get("subject") or "").strip()
+    message_text = str(data.get("message") or "").strip()
 
     if not receiver_id or not subject or not message_text:
         return jsonify({"error": "All fields are required"}), 400
@@ -86,11 +86,13 @@ def received_messages():
 
         results.append({
             "message_id": msg.id,
-            "sender": sender.organisation_name,
+            "sender_id": msg.sender_id,
+            "sender": sender.organisation_name if sender else f"Organisation #{msg.sender_id}",
             "subject": msg.subject,
             "message": msg.message,
             "reply": msg.reply,
-            "status": msg.status
+            "status": msg.status,
+            "created_at": msg.created_at.isoformat() if msg.created_at else None
         })
 
     return jsonify({
@@ -123,11 +125,13 @@ def sent_messages():
 
         results.append({
             "message_id": msg.id,
-            "receiver": receiver.organisation_name,
+            "receiver_id": msg.receiver_id,
+            "receiver": receiver.organisation_name if receiver else f"Organisation #{msg.receiver_id}",
             "subject": msg.subject,
             "message": msg.message,
             "reply": msg.reply,
-            "status": msg.status
+            "status": msg.status,
+            "created_at": msg.created_at.isoformat() if msg.created_at else None
         })
 
     return jsonify({

@@ -221,9 +221,10 @@
               <div>
                 <h2 id="recipientOutgoingTitle">Requests I Have Sent</h2>
                 <p class="form-help" style="margin: 4px 0 0;">
-                  Shows requests sent from this browser so you can mark them Collected or Completed.
+                  Track requests sent by your group and update pickup status when accepted.
                 </p>
               </div>
+              <button class="btn btn-outline btn-sm" id="refreshOutgoingRequestsBtn" type="button">Refresh</button>
             </div>
             <div class="form-status" id="outgoingRequestsStatus" role="status" hidden></div>
             <div class="dash-table-wrap">
@@ -232,13 +233,14 @@
                   <tr>
                     <th>Request ID</th>
                     <th>Item</th>
+                    <th>Donor Group</th>
                     <th>Amount</th>
                     <th>Status</th>
                     <th>Track Pickup</th>
                   </tr>
                 </thead>
                 <tbody id="outgoingRequestsBody">
-                  <tr><td colspan="5">No requests sent from this browser yet.</td></tr>
+                  <tr><td colspan="6">Loading your sent requests...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -322,6 +324,19 @@
             </div>
           </div>
 
+          <!-- DONOR VIEW ONLY: OFFERS SENT TO ORGANISATION FOOD NEEDS -->
+          <div class="dash-panel" id="donorSentOffersPanel" hidden>
+            <div class="dash-panel__head">
+              <div>
+                <h2>Offers You Have Sent</h2>
+                <p class="form-help" style="margin: 4px 0 0;">Track whether NGOs, shelters, or biogas plants accepted your food offers.</p>
+              </div>
+            </div>
+            <div id="donorSentOffersList" style="display: grid; gap: 12px;">
+              <p class="form-help">Loading sent offers...</p>
+            </div>
+          </div>
+
         </div>
 
         <!-- TAB 3: MESSAGES -->
@@ -335,7 +350,7 @@
             <form id="sendMessageForm" novalidate>
               <div class="form-grid">
                 <div class="form-field">
-                  <label class="form-label" for="msgReceiverSelect">Choose Group (With Saved Location)</label>
+                  <label class="form-label" for="msgReceiverSelect">Choose Registered Group</label>
                   <select class="form-select" id="msgReceiverSelect">
                     <option value="">Choose a group...</option>
                   </select>
@@ -344,7 +359,7 @@
                 <div class="form-field">
                   <label class="form-label" for="msgReceiverId">Or Enter Group ID Number *</label>
                   <input class="form-input" id="msgReceiverId" type="number" min="1" placeholder="e.g., 2" required />
-                  <span class="form-help">Groups without saved map locations can be messaged using their ID.</span>
+                  <span class="form-help">Pick any registered group on the left or type its Group ID number.</span>
                 </div>
 
                 <div class="form-field form-field--full">
@@ -531,6 +546,13 @@
           <div class="form-field">
             <label class="form-label" for="editFoodDescription">Notes</label>
             <textarea class="form-textarea" id="editFoodDescription"></textarea>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="editFoodPhoto">Update Photo (Optional)</label>
+            <input id="editFoodPhoto" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" />
+            <div id="editFoodPhotoPreview" style="margin-top: 8px;" hidden>
+              <img id="editFoodPhotoPreviewImg" alt="Current donation photo preview" style="max-height: 140px; border-radius: 8px; object-fit: cover;" />
+            </div>
           </div>
         </div>
         <div class="form-status" id="editDonationStatus" role="status" hidden></div>

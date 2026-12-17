@@ -4,11 +4,54 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from datetime import datetime
 
 from extensions import db
-from models import User, FoodDonation,Organisation
+from models import User, FoodDonation, Organisation, DonationRequest
 import math
 
 
 food_bp = Blueprint("food", __name__)
+
+DONOR_ORG_TYPES = {
+    "restaurant",
+    "hotel",
+    "bakery",
+    "supermarket",
+    "individual_donor",
+    "donor"
+}
+
+ALLOWED_CATEGORIES = [
+    "human",
+    "dog",
+    "cat",
+    "other_animal",
+    "biogas"
+]
+
+
+def _parse_naive_datetime(raw_value):
+    dt = datetime.fromisoformat(str(raw_value).strip())
+    if dt.tzinfo is not None:
+        dt = dt.astimezone().replace(tzinfo=None)
+    return dt
+
+
+def _parse_optional_coords(raw_lat, raw_lng):
+    has_lat = raw_lat not in (None, "")
+    has_lng = raw_lng not in (None, "")
+    if not has_lat and not has_lng:
+        return None, None, None
+    if has_lat != has_lng:
+        return None, None, "Both latitude and longitude must be provided together"
+    try:
+        lat = float(raw_lat)
+        lng = float(raw_lng)
+    except (TypeError, ValueError):
+        return None, None, "Latitude and longitude must be valid numbers"
+    if not math.isfinite(lat) or not math.isfinite(lng):
+        return None, None, "Latitude and longitude must be valid numbers"
+    if not (-90 <= lat <= 90) or not (-180 <= lng <= 180):
+        return None, None, "Latitude must be -90..90 and longitude -180..180"
+    return lat, lng, None
 
 
 # CREATE A FOOD DONATION
@@ -25,7 +68,13 @@ def create_donation():
             "error": "Organisation profile not found"
         }), 404
 
-    data = request.get_json()
+    org_type = (user.organisation.organisation_type or "").strip().lower()
+    if org_type not in DONOR_ORG_TYPES:
+        return jsonify({
+            "error": "Only donor organisations can post food donations"
+        }), 403
+
+    data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
         return jsonify({
@@ -42,22 +91,15 @@ def create_donation():
     ]
 
     for field in required_fields:
-        if field not in data or data[field] in (None, ""):
+        val = data.get(field)
+        if val is None or (isinstance(val, str) and not val.strip()):
             return jsonify({
                 "error": f"{field} is required"
             }), 400
 
-    allowed_categories = [
-        "human",
-        "dog",
-        "cat",
-        "other_animal",
-        "biogas"
-    ]
+    category = str(data["food_category"]).strip().lower()
 
-    category = data["food_category"]
-
-    if category not in allowed_categories:
+    if category not in ALLOWED_CATEGORIES:
         return jsonify({
             "error": "Invalid food category"
         }), 400
@@ -65,16 +107,11 @@ def create_donation():
     try:
         quantity = float(data["quantity"])
 
-        if quantity <= 0:
+        if not math.isfinite(quantity) or quantity <= 0:
             raise ValueError
 
-        preparation_time = datetime.fromisoformat(
-            data["preparation_time"]
-        )
-
-        expiry_time = datetime.fromisoformat(
-            data["expiry_time"]
-        )
+        preparation_time = _parse_naive_datetime(data["preparation_time"])
+        expiry_time = _parse_naive_datetime(data["expiry_time"])
 
         if expiry_time <= preparation_time:
             return jsonify({
@@ -91,17 +128,32 @@ def create_donation():
             "error": "Invalid quantity or date/time format"
         }), 400
 
+    lat, lng, coord_error = _parse_optional_coords(
+        data.get("latitude"),
+        data.get("longitude")
+    )
+    if coord_error:
+        return jsonify({"error": coord_error}), 400
+
+    raw_image_url = data.get("image_url")
+    image_url = (
+        raw_image_url.strip()
+        if isinstance(raw_image_url, str) and raw_image_url.strip()
+        else None
+    )
+
     donation = FoodDonation(
         organisation_id=user.organisation.id,
-        food_name=data["food_name"].strip(),
+        food_name=str(data["food_name"]).strip(),
         food_category=category,
         quantity=quantity,
         preparation_time=preparation_time,
         expiry_time=expiry_time,
-        description=data.get("description", ""),
-        pickup_location=data["pickup_location"].strip(),
-        latitude=data.get("latitude"),
-        longitude=data.get("longitude")
+        description=str(data.get("description") or "").strip(),
+        pickup_location=str(data["pickup_location"]).strip(),
+        latitude=lat,
+        longitude=lng,
+        image_url=image_url
     )
 
     try:
@@ -126,15 +178,17 @@ def create_donation():
 @jwt_required()
 def get_donations():
 
-    donations = FoodDonation.query.filter_by(
-        status="available"
-    ).order_by(
-        FoodDonation.created_at.desc()
-    ).all()
+    results = (
+        db.session.query(FoodDonation, Organisation)
+        .join(Organisation, FoodDonation.organisation_id == Organisation.id)
+        .filter(FoodDonation.status == "available")
+        .order_by(FoodDonation.created_at.desc())
+        .all()
+    )
 
     donation_list = []
 
-    for donation in donations:
+    for donation, org in results:
 
         donation_list.append({
             "id": donation.id,
@@ -148,7 +202,10 @@ def get_donations():
             "latitude": donation.latitude,
             "longitude": donation.longitude,
             "status": donation.status,
-            "organisation_id": donation.organisation_id
+            "organisation_id": donation.organisation_id,
+            "organisation_name": org.organisation_name,
+            "organisation_type": org.organisation_type,
+            "image_url": donation.image_url
         })
 
     return jsonify({
@@ -169,6 +226,8 @@ def get_donation(donation_id):
             "error": "Food donation not found"
         }), 404
 
+    org = db.session.get(Organisation, donation.organisation_id)
+
     return jsonify({
         "message": "Food donation retrieved successfully",
         "donation": {
@@ -183,7 +242,10 @@ def get_donation(donation_id):
             "latitude": donation.latitude,
             "longitude": donation.longitude,
             "status": donation.status,
-            "organisation_id": donation.organisation_id
+            "organisation_id": donation.organisation_id,
+            "organisation_name": org.organisation_name if org else None,
+            "organisation_type": org.organisation_type if org else None,
+            "image_url": donation.image_url
         }
     }), 200
 
@@ -214,7 +276,8 @@ def my_donations():
             "food_category": donation.food_category,
             "quantity": donation.quantity,
             "pickup_location": donation.pickup_location,
-            "status": donation.status
+            "status": donation.status,
+            "image_url": donation.image_url
         })
 
     return jsonify({
@@ -251,22 +314,49 @@ def update_donation(donation_id):
 
     data = request.get_json(silent=True) or {}
 
-    allowed_fields = [
-        "food_name",
-        "food_category",
-        "quantity",
-        "description",
-        "pickup_location"
-    ]
+    if "food_name" in data:
+        food_name = str(data["food_name"] or "").strip()
+        if not food_name:
+            return jsonify({"error": "Food name cannot be empty"}), 400
+        donation.food_name = food_name
 
-    for field in allowed_fields:
-        if field in data:
-            setattr(donation, field, data[field])
+    if "food_category" in data:
+        category = str(data["food_category"] or "").strip().lower()
+        if category not in ALLOWED_CATEGORIES:
+            return jsonify({"error": "Invalid food category"}), 400
+        donation.food_category = category
 
-    if donation.quantity <= 0:
-        return jsonify({"error": "Quantity must be positive"}), 400
+    if "quantity" in data:
+        try:
+            qty = float(data["quantity"])
+        except (TypeError, ValueError):
+            return jsonify({"error": "Quantity must be a valid number"}), 400
+        if not math.isfinite(qty) or qty <= 0:
+            return jsonify({"error": "Quantity must be positive"}), 400
+        donation.quantity = qty
 
-    db.session.commit()
+    if "pickup_location" in data:
+        loc = str(data["pickup_location"] or "").strip()
+        if not loc:
+            return jsonify({"error": "Pickup location cannot be empty"}), 400
+        donation.pickup_location = loc
+
+    if "description" in data:
+        donation.description = str(data["description"] or "").strip()
+
+    if "image_url" in data:
+        raw_img = data["image_url"]
+        donation.image_url = (
+            raw_img.strip()
+            if isinstance(raw_img, str) and raw_img.strip()
+            else None
+        )
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Unable to update donation"}), 500
 
     return jsonify({
         "message": "Donation updated successfully!",
@@ -346,8 +436,22 @@ def delete_donation(donation_id):
             "error": "Reserved donations cannot be deleted"
         }), 400
 
-    db.session.delete(donation)
-    db.session.commit()
+    active_req = DonationRequest.query.filter(
+        DonationRequest.donation_id == donation.id,
+        DonationRequest.status.in_(["accepted", "collected", "completed"])
+    ).first()
+    if active_req:
+        return jsonify({
+            "error": "Donations with accepted, collected or completed requests cannot be deleted"
+        }), 400
+
+    try:
+        DonationRequest.query.filter_by(donation_id=donation.id).delete()
+        db.session.delete(donation)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Unable to delete donation"}), 500
 
     return jsonify({
         "message": "Donation deleted successfully!",
@@ -379,13 +483,16 @@ def nearby_donations():
     if not (0 < radius <= 100):
         return jsonify({"error": "Radius must be between 0 and 100 km"}), 400
 
-    donations = FoodDonation.query.filter_by(
-        status="available"
-    ).all()
+    results = (
+        db.session.query(FoodDonation, Organisation)
+        .join(Organisation, FoodDonation.organisation_id == Organisation.id)
+        .filter(FoodDonation.status == "available")
+        .all()
+    )
 
     nearby = []
 
-    for donation in donations:
+    for donation, org in results:
 
         if donation.latitude is None or donation.longitude is None:
             continue
@@ -412,6 +519,7 @@ def nearby_donations():
 
         if distance <= radius:
             nearby.append({
+                "id": donation.id,
                 "donation_id": donation.id,
                 "food_name": donation.food_name,
                 "food_category": donation.food_category,
@@ -419,6 +527,11 @@ def nearby_donations():
                 "pickup_location": donation.pickup_location,
                 "latitude": donation.latitude,
                 "longitude": donation.longitude,
+                "status": donation.status,
+                "organisation_id": donation.organisation_id,
+                "organisation_name": org.organisation_name,
+                "organisation_type": org.organisation_type,
+                "image_url": donation.image_url,
                 "distance_km": round(distance, 2)
             })
 

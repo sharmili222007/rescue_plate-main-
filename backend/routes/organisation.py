@@ -234,3 +234,29 @@ def get_all_organisation_locations():
         "total_organisations": len(results),
         "organisations": results
     }), 200
+
+
+# GET ALL REGISTERED ORGANISATIONS FOR MESSAGING DIRECTORY
+@organisation_bp.route("/directory", methods=["GET"])
+@jwt_required()
+def get_organisation_directory():
+
+    organisations = Organisation.query.order_by(
+        Organisation.organisation_name.asc(),
+        Organisation.id.asc()
+    ).all()
+
+    results = []
+    for organisation in organisations:
+        results.append({
+            "organisation_id": organisation.id,
+            "organisation_name": organisation.organisation_name,
+            "organisation_type": organisation.organisation_type,
+            "city": organisation.city
+        })
+
+    return jsonify({
+        "message": "Organisation directory retrieved successfully",
+        "total_organisations": len(results),
+        "organisations": results
+    }), 200

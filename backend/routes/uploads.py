@@ -42,8 +42,13 @@ def upload_image():
     upload_folder = current_app.config["UPLOAD_FOLDER"]
     os.makedirs(upload_folder, exist_ok=True)
 
+    raw_ext = file.filename.rsplit(".", 1)[1].lower()
     original_name = secure_filename(file.filename)
-    extension = original_name.rsplit(".", 1)[1].lower()
+    extension = (
+        original_name.rsplit(".", 1)[1].lower()
+        if "." in original_name
+        else raw_ext
+    )
 
     unique_filename = f"{uuid.uuid4().hex}.{extension}"
 
