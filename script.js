@@ -4,7 +4,7 @@
 // CONFIGURATION (SINGLE API BASE URL)
 // =========================================================
 const RESCUE_PLATE_CONFIG = {
-  API_BASE_URL: 'http://127.0.0.1:5000',
+  API_BASE_URL: 'https://rescue-plate-main.onrender.com',
   TOKEN_STORAGE_KEY: 'rp_access_token',
   SESSION_STORAGE_KEY: 'rp_session_user'
 };
